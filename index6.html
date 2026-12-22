@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { ubuntu: ['Ubuntu', 'sans-serif'] },
+                    colors: {
+                        cream: '#FDF8F3',
+                        blush: '#F9E4E8',
+                        blushDark: '#E8B4BC',
+                        warmText: '#5A4D4A',
+                        mutedText: '#8E7F7B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: #FDF8F3;
+            color: #5A4D4A;
+            background-image: radial-gradient(#E8B4BC 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .soft-card { box-shadow: 0 12px 32px -8px rgba(90, 77, 74, 0.08); }
+        .btn-press:active { transform: scale(0.96); }
+
+        .kitchen-scene {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 2px solid #E8B4BC;
+            background: #F7EFE6;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .kitchen-wall {
+            position: absolute;
+            inset: 0 0 36% 0;
+            background:
+                radial-gradient(circle at 50% 24%, rgba(255, 248, 232, 0.94) 0%, rgba(245, 230, 211, 0.78) 60%, rgba(226, 203, 180, 0.88) 100%);
+        }
+        .kitchen-tiles {
+            position: absolute;
+            inset: 24% 0 0 0;
+            background-image:
+                linear-gradient(to right, rgba(186, 154, 132, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 154, 132, 0.22) 1px, transparent 1px);
+            background-size: 28px 22px;
+            opacity: 0.7;
+        }
+        .kitchen-shelf {
+            position: absolute;
+            top: 16%;
+            left: 14%;
+            right: 14%;
+            height: 8px;
+            border-radius: 999px;
+            background: #B88765;
+            box-shadow: 0 4px 10px rgba(90, 77, 74, 0.16);
+        }
+        .shelf-jar {
+            position: absolute;
+            bottom: 100%;
+            width: 22px;
+            height: 28px;
+            border-radius: 6px 6px 4px 4px;
+            border: 1.5px solid rgba(90, 77, 74, 0.25);
+        }
+        .shelf-jar::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            right: 2px;
+            height: 6px;
+            border-radius: 3px;
+            background: #D9A679;
+        }
+
+        .pov-table {
+            position: absolute;
+            left: -8%;
+            right: -8%;
+            bottom: -18%;
+            height: 59%;
+            background:
+                linear-gradient(180deg, #D9A87E 0%, #C68F63 22%, #B27B50 78%, #98653E 100%);
+            border-top: 4px solid #EBC5A2;
+            border-radius: 26% 26% 0 0;
+            box-shadow:
+                inset 0 12px 24px rgba(255, 245, 232, 0.28),
+                0 -8px 20px rgba(90, 77, 74, 0.14);
+            z-index: 12;
+        }
+        .table-grain {
+            position: absolute;
+            inset: 14% 8%;
+            border-radius: 999px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 36px,
+                rgba(110, 68, 38, 0.07) 37px,
+                transparent 42px
+            );
+            pointer-events: none;
+        }
+
+        .kid-pov {
+            position: absolute;
+            bottom: 29%;
+            width: 82px;
+            height: 82px;
+            z-index: 10;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: left 0.65s cubic-bezier(0.25, 0.85, 0.35, 1),
+                        right 0.65s cubic-bezier(0.25, 0.85, 0.35, 1),
+                        bottom 0.5s cubic-bezier(0.25, 0.9, 0.35, 1),
+                        transform 0.35s ease;
+        }
+        .kid-pov.shark { left: 4%; }
+        .kid-pov.penguin { right: 4%; }
+        .kid-pov.shark.on-pizza {
+            left: 34%;
+            bottom: 40%;
+            transform: scale(1.03) rotate(-6deg);
+            z-index: 29;
+        }
+        .kid-pov img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            filter: drop-shadow(0 6px 8px rgba(90, 77, 74, 0.22));
+        }
+
+        @keyframes talkHop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-7px) scale(1.05); }
+        }
+        .kid-pov.speaking:not(.on-pizza) {
+            animation: talkHop 0.62s ease-in-out infinite;
+        }
+
+        .kid-bubble {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            width: max-content;
+            max-width: 196px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1.5px solid #E8B4BC;
+            color: #5A4D4A;
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            text-align: center;
+            padding: 5px 8px;
+            border-radius: 13px;
+            box-shadow: 0 4px 12px rgba(90, 77, 74, 0.14);
+            opacity: 0;
+            transform: translateY(4px) scale(0.94);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 33;
+            pointer-events: none;
+        }
+        .kid-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            border: 6px solid transparent;
+            border-top-color: #E8B4BC;
+        }
+        .kid-bubble.shark-b { left: 2px; }
+        .kid-bubble.shark-b::after { left: 24px; }
+        .kid-pov.on-pizza .kid-bubble.shark-b { left: -16px; }
+        .kid-bubble.penguin-b { right: 2px; }
+        .kid-bubble.penguin-b::after { right: 24px; }
+        .kid-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+        .pizza-stage {
+            position: absolute;
+            left: 53%;
+            top: 73%;
+            width: 184px;
+            height: 102px;
+            transform: translate(-50%, -50%);
+            z-index: 18;
+        }
+        .pizza-crust {
+            position: absolute;
+            inset: 4px 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 45% 38%, #F6E2BA 0%, #E3C288 76%, #C39458 100%);
+            border: 3px solid #C6985E;
+            box-shadow: 0 9px 16px rgba(74, 43, 24, 0.25);
+        }
+        .pizza-sauce {
+            position: absolute;
+            inset: 14px 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 45% 42%, #E85D4A 0%, #C63B2C 85%);
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.14s ease-out, opacity 0.2s ease;
+            z-index: 2;
+        }
+        .topping-layer {
+            position: absolute;
+            inset: 13px 18px;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .topping-svg {
+            position: absolute;
+            transform: translate(-50%, -50%) scale(0) rotate(var(--rot, 0deg));
+            opacity: 0;
+            overflow: visible;
+            transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+        }
+        .topping-svg.show {
+            transform: translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg));
+            opacity: 1;
+        }
+        .topping-svg.sucuk-layer { z-index: 1; }
+        .topping-svg.cheese-layer { z-index: 2; }
+        .topping-svg.olive-layer { z-index: 3; }
+        .topping-svg.pepper-layer { z-index: 4; }
+
+        .sauce-spreader {
+            position: absolute;
+            left: 53%;
+            top: 72%;
+            width: 58px;
+            height: 26px;
+            transform: translate(-50%, -50%) rotate(-24deg);
+            opacity: 0;
+            pointer-events: none;
+            cursor: grab;
+            z-index: 28;
+            filter: drop-shadow(0 4px 7px rgba(74, 43, 24, 0.28));
+            transition: opacity 0.2s ease, transform 0.12s ease;
+        }
+        .sauce-spreader.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sauce-spreader.dragging {
+            cursor: grabbing;
+            transform: translate(-50%, -50%) rotate(-12deg) scale(1.08);
+        }
+
+        .sauce-meter {
+            position: absolute;
+            left: 50%;
+            top: 8%;
+            transform: translateX(-50%);
+            width: 176px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1.5px solid #E8B4BC;
+            border-radius: 999px;
+            padding: 3px 8px;
+            z-index: 35;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .sauce-meter.show { opacity: 1; }
+        .sauce-bar-bg {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: #F9E4E8;
+            overflow: hidden;
+        }
+        .sauce-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: #D94534;
+            transition: width 0.1s linear;
+        }
+
+        .topping-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            z-index: 22;
+            transition: transform 0.2s ease, filter 0.2s ease, opacity 0.25s ease;
+        }
+        .topping-btn:hover { transform: translate(-50%, -56%) scale(1.06); }
+        .topping-btn.highlight { filter: drop-shadow(0 0 8px rgba(232, 180, 188, 0.95)); }
+        .topping-btn.used { opacity: 0.48; }
+
+        .topping-chip {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(90, 77, 74, 0.22);
+            box-shadow: 0 4px 10px rgba(90, 77, 74, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFFDF9;
+        }
+        .topping-tag {
+            font-size: 9px;
+            font-weight: 700;
+            color: #5A4D4A;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #E8B4BC;
+            padding: 1px 6px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .btn-sauce   { left: 13%; top: 73%; }
+        .btn-sucuk   { left: 15%; top: 87%; }
+        .btn-cheese  { left: 86%; top: 64%; }
+        .btn-olive   { left: 91%; top: 77%; }
+        .btn-pepper  { left: 85%; top: 90%; }
+
+        @keyframes popFloat {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+            100% { opacity: 0; transform: translate(-50%, -32px) scale(1.2); }
+        }
+        .pop-txt {
+            position: absolute;
+            z-index: 40;
+            font-size: 11px;
+            font-weight: 700;
+            color: #5A4D4A;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid #E8B4BC;
+            padding: 2px 9px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: popFloat 0.95s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 flex flex-col items-center justify-center antialiased selection:bg-blush selection:text-warmText">
+    <main class="w-full max-w-md mx-auto space-y-4">
+        <div class="bg-white/95 rounded-[2rem] p-4 soft-card border-2 border-blush space-y-3">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="min-w-0">
+                    <h1 class="text-lg font-bold text-warmText truncate">Malzemeler 🍕</h1>
+                    <p id="status-text" class="text-xs text-mutedText truncate"></p>
+                </div>
+            </div>
+
+            <div id="kitchen-scene" class="kitchen-scene">
+                <div class="kitchen-wall"></div>
+                <div class="kitchen-tiles"></div>
+
+                <div id="sauce-meter" class="sauce-meter">
+                    <div class="text-[9px] font-bold text-center text-warmText mb-1">Kaşığı sürükleyerek salça sür</div>
+                    <div class="sauce-bar-bg">
+                        <div id="sauce-bar-fill" class="sauce-bar-fill"></div>
+                    </div>
+                </div>
+
+                <div class="kitchen-shelf">
+                    <div class="shelf-jar" style="left: 12%; background: #F5D6A7;"></div>
+                    <div class="shelf-jar" style="left: 26%; background: #E98A7A;"></div>
+                    <div class="shelf-jar" style="right: 26%; background: #B8D4A8;"></div>
+                    <div class="shelf-jar" style="right: 11%; background: #F7E7B5;"></div>
+                </div>
+
+                <div id="kid-shark" class="kid-pov shark">
+                    <div id="bubble-shark" class="kid-bubble shark-b show">Ben de yardım ediyim! 🍖</div>
+                    <img src="images/shark.png" alt="Köpek Balığı">
+                </div>
+
+                <div id="kid-penguin" class="kid-pov penguin">
+                    <div id="bubble-penguin" class="kid-bubble penguin-b show">Salçaya tıkla sevgilim! 🍅</div>
+                    <img src="images/bunny.png" alt="Penguen">
+                </div>
+
+                <div class="pov-table">
+                    <div class="table-grain"></div>
+                </div>
+
+                <div class="pizza-stage">
+                    <div class="pizza-crust"></div>
+                    <div id="pizza-sauce" class="pizza-sauce"></div>
+                    <div id="topping-layer" class="topping-layer"></div>
+                </div>
+
+                <svg id="sauce-spreader" class="sauce-spreader" viewBox="0 0 64 28" aria-label="Salça Kaşığı">
+                    <path d="M4 15 Q16 6 28 13 L56 11 C61 11 62 18 56 19 L28 18 Q16 24 4 15 Z" fill="#C63B2C" stroke="#8A2419" stroke-width="1.5"/>
+                    <rect x="2" y="12" width="24" height="6" rx="3" fill="#B88765" stroke="#7A5236" stroke-width="1.2"/>
+                </svg>
+
+                <button id="btn-sauce" class="topping-btn btn-sauce highlight" onclick="handleSauceClick()" aria-label="Salça">
+                    <div class="topping-chip" style="background: #FADBD6;">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <ellipse cx="12" cy="14" rx="7" ry="6" fill="#D94534" stroke="#8A2419" stroke-width="1.4"/>
+                            <path d="M12 8 C11 5 14 4 15 6" fill="none" stroke="#4D8A48" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="topping-tag">Salça</span>
+                </button>
+
+                <button id="btn-sucuk" class="topping-btn btn-sucuk" onclick="sayInfo('Sucukları salça bitince köpek balığı dökecek 😄')" aria-label="Sucuk">
+                    <div class="topping-chip" style="background: #F4C8C2;">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <ellipse cx="12" cy="12" rx="8" ry="6.2" fill="#B53829" stroke="#6E1911" stroke-width="1.4"/>
+                            <circle cx="9.5" cy="10.5" r="1.4" fill="#F2B8A6"/>
+                            <circle cx="14.5" cy="13" r="1.2" fill="#F2B8A6"/>
+                            <circle cx="12.5" cy="9.2" r="0.9" fill="#F2B8A6"/>
+                        </svg>
+                    </div>
+                    <span class="topping-tag">Sucuk</span>
+                </button>
+
+                <button id="btn-cheese" class="topping-btn btn-cheese" onclick="handleCheeseClick()" aria-label="Kaşar">
+                    <div class="topping-chip" style="background: #FFF1BD;">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <path d="M4 16 Q12 7 20 15" fill="none" stroke="#F4C44E" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M6 19 Q13 11 19 18" fill="none" stroke="#E0A52B" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="topping-tag">Kaşar</span>
+                </button>
+
+                <button id="btn-olive" class="topping-btn btn-olive" onclick="handleOliveClick()" aria-label="Zeytin">
+                    <div class="topping-chip" style="background: #E2E5E9;">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="7" fill="#2F3338"/>
+                            <circle cx="12" cy="12" r="2.7" fill="#D96B52"/>
+                        </svg>
+                    </div>
+                    <span class="topping-tag">Zeytin</span>
+                </button>
+
+                <button id="btn-pepper" class="topping-btn btn-pepper" onclick="handlePepperClick()" aria-label="Biber">
+                    <div class="topping-chip" style="background: #D8F0D9;">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <path d="M5 14 Q12 6 19 12 Q14 19 5 14 Z" fill="#4E9A51" stroke="#2F6632" stroke-width="1.4"/>
+                        </svg>
+                    </div>
+                    <span class="topping-tag">Biber</span>
+                </button>
+            </div>
+
+            <div class="pt-1">
+                <button id="action-btn" onclick="goNextPage()" disabled class="btn-press w-full text-sm font-bold bg-blushDark text-white py-2.5 px-4 rounded-2xl transition shadow-sm opacity-60">
+                    Önce malzemeleri ekle
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const elScene = document.getElementById('kitchen-scene');
+        const elShark = document.getElementById('kid-shark');
+        const elPenguin = document.getElementById('kid-penguin');
+        const elBubbleShark = document.getElementById('bubble-shark');
+        const elBubblePenguin = document.getElementById('bubble-penguin');
+        const elSauce = document.getElementById('pizza-sauce');
+        const elSpreader = document.getElementById('sauce-spreader');
+        const elSauceMeter = document.getElementById('sauce-meter');
+        const elSauceFill = document.getElementById('sauce-bar-fill');
+        const elToppingLayer = document.getElementById('topping-layer');
+        const elBtnSauce = document.getElementById('btn-sauce');
+        const elBtnSucuk = document.getElementById('btn-sucuk');
+        const elBtnCheese = document.getElementById('btn-cheese');
+        const elBtnOlive = document.getElementById('btn-olive');
+        const elBtnPepper = document.getElementById('btn-pepper');
+        const elStatus = document.getElementById('status-text');
+        const elActionBtn = document.getElementById('action-btn');
+
+        let seq = 0;
+        let step = 'need_sauce';
+        let draggingSpoon = false;
+        let sauceProgress = 0;
+        let lastPointer = null;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        const sucukItems = [
+            { x: 24, y: 34, rot: -12 },
+            { x: 52, y: 24, rot: 8 },
+            { x: 78, y: 38, rot: -18 },
+            { x: 32, y: 68, rot: 14 },
+            { x: 64, y: 72, rot: -9 },
+            { x: 84, y: 58, rot: 19 }
+        ];
+        const cheeseItems = [
+            { x: 35, y: 42, rot: -14 },
+            { x: 58, y: 36, rot: 12 },
+            { x: 46, y: 60, rot: -6 },
+            { x: 68, y: 58, rot: 16 },
+            { x: 28, y: 54, rot: 22 },
+            { x: 53, y: 75, rot: -18 }
+        ];
+        const oliveItems = [
+            { x: 19, y: 52, rot: 0 },
+            { x: 44, y: 45, rot: 25 },
+            { x: 71, y: 49, rot: -20 },
+            { x: 50, y: 82, rot: 15 },
+            { x: 30, y: 81, rot: -12 }
+        ];
+        const pepperItems = [
+            { x: 39, y: 28, rot: -20 },
+            { x: 66, y: 30, rot: 16 },
+            { x: 87, y: 49, rot: -10 },
+            { x: 21, y: 72, rot: 24 },
+            { x: 73, y: 74, rot: -24 }
+        ];
+
+        function playTone(freq = 540, duration = 0.12, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function setBubble(el, text) {
+            if (!text) {
+                el.classList.remove('show');
+                return;
+            }
+            el.textContent = text;
+            el.classList.add('show');
+        }
+
+        function setSpeakers(sharkTalk, penguinTalk) {
+            elShark.classList.toggle('speaking', Boolean(sharkTalk));
+            elPenguin.classList.toggle('speaking', Boolean(penguinTalk));
+        }
+
+        function spawnPop(text, leftPct = 53, topPct = 62) {
+            const p = document.createElement('div');
+            p.className = 'pop-txt';
+            p.textContent = text;
+            p.style.left = `${leftPct}%`;
+            p.style.top = `${topPct}%`;
+            elScene.appendChild(p);
+            setTimeout(() => p.remove(), 1000);
+        }
+
+        function clearHighlights() {
+            [elBtnSauce, elBtnSucuk, elBtnCheese, elBtnOlive, elBtnPepper]
+                .forEach(b => b.classList.remove('highlight'));
+        }
+
+        function createShapeSvg(type, rot) {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.style.setProperty('--rot', `${rot}deg`);
+
+            if (type === 'sucuk') {
+                svg.classList.add('topping-svg', 'sucuk-layer');
+                svg.setAttribute('width', '22');
+                svg.setAttribute('height', '17');
+                svg.setAttribute('viewBox', '0 0 22 17');
+                svg.innerHTML = `
+                    <ellipse cx="11" cy="8.5" rx="9.5" ry="7" fill="#B53829" stroke="#6E1911" stroke-width="1.5"/>
+                    <circle cx="8" cy="7" r="1.4" fill="#F2B8A6"/>
+                    <circle cx="13.5" cy="9.8" r="1.3" fill="#F2B8A6"/>
+                    <circle cx="12" cy="5.8" r="1" fill="#F2B8A6"/>
+                `;
+            } else if (type === 'cheese') {
+                svg.classList.add('topping-svg', 'cheese-layer');
+                svg.setAttribute('width', '28');
+                svg.setAttribute('height', '14');
+                svg.setAttribute('viewBox', '0 0 28 14');
+                svg.innerHTML = `
+                    <path d="M2 10 Q14 2 26 9" fill="none" stroke="#F7D36B" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M5 12 Q15 6 24 11" fill="none" stroke="#E4AC32" stroke-width="2.2" stroke-linecap="round"/>
+                `;
+            } else if (type === 'olive') {
+                svg.classList.add('topping-svg', 'olive-layer');
+                svg.setAttribute('width', '13');
+                svg.setAttribute('height', '13');
+                svg.setAttribute('viewBox', '0 0 13 13');
+                svg.innerHTML = `
+                    <circle cx="6.5" cy="6.5" r="5.5" fill="#2F3338"/>
+                    <circle cx="6.5" cy="6.5" r="2.2" fill="#D96B52"/>
+                `;
+            } else if (type === 'pepper') {
+                svg.classList.add('topping-svg', 'pepper-layer');
+                svg.setAttribute('width', '20');
+                svg.setAttribute('height', '11');
+                svg.setAttribute('viewBox', '0 0 20 11');
+                svg.innerHTML = `
+                    <path d="M2 7 Q10 1 18 6 Q13 10.5 2 7 Z" fill="#4E9A51" stroke="#2F6632" stroke-width="1.2"/>
+                `;
+            }
+            return svg;
+        }
+
+        function addToppings(items, type) {
+            items.forEach(({ x, y, rot }, idx) => {
+                const svg = createShapeSvg(type, rot);
+                svg.style.left = `${x}%`;
+                svg.style.top = `${y}%`;
+                elToppingLayer.appendChild(svg);
+                setTimeout(() => svg.classList.add('show'), idx * 120);
+            });
+        }
+
+        function handleSauceClick() {
+            if (step !== 'need_sauce') {
+                sayInfo('Salça zaten sürüldü!');
+                return;
+            }
+            step = 'dragging_sauce';
+            clearHighlights();
+            elSpreader.style.left = '53%';
+            elSpreader.style.top = '72%';
+            elSpreader.classList.add('visible');
+            elSauceMeter.classList.add('show');
+            setBubble(elBubblePenguin, '');
+            elStatus.textContent = '';
+            playTone(620, 0.14, 'triangle');
+        }
+
+        function finishSauceAndDropSucuk() {
+            const cur = ++seq;
+            draggingSpoon = false;
+            lastPointer = null;
+            step = 'sucuk_scene';
+            elBtnSauce.classList.add('used');
+            elSpreader.classList.remove('visible', 'dragging');
+            elSauceMeter.classList.remove('show');
+            elStatus.textContent = 'Salça bitti! Köpek balığı sucukları döküyor...';
+
+            elShark.classList.add('on-pizza');
+            elBtnSucuk.classList.add('used');
+            addToppings(sucukItems, 'sucuk');
+            spawnPop('Sucuklar döküldü!', 53, 62);
+            playTone(470, 0.18, 'triangle');
+            setSpeakers(false, true);
+            setBubble(elBubblePenguin, 'Naptın Zeynep Öykü?!');
+            setBubble(elBubbleShark, null);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                setSpeakers(true, false);
+                setBubble(elBubbleShark, 'Pardon anniş 😅');
+                playTone(520, 0.15);
+            }, 1600);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elShark.classList.remove('on-pizza');
+                step = 'need_cheese';
+                clearHighlights();
+                elBtnCheese.classList.add('highlight');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'Şimdi kaşar dökelim annee!');
+                setBubble(elBubbleShark, 'Tamam anniş');
+                elStatus.textContent = '';
+            }, 3400);
+        }
+
+        elSpreader.addEventListener('pointerdown', (e) => {
+            if (step !== 'dragging_sauce') return;
+            e.preventDefault();
+            draggingSpoon = true;
+            lastPointer = { x: e.clientX, y: e.clientY };
+            elSpreader.classList.add('dragging');
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!draggingSpoon || step !== 'dragging_sauce') return;
+            const rect = elScene.getBoundingClientRect();
+            const px = Math.max(24, Math.min(rect.width - 24, e.clientX - rect.left));
+            const py = Math.max(40, Math.min(rect.height - 16, e.clientY - rect.top));
+            elSpreader.style.left = `${(px / rect.width) * 100}%`;
+            elSpreader.style.top = `${(py / rect.height) * 100}%`;
+
+            if (lastPointer) {
+                const dist = Math.hypot(e.clientX - lastPointer.x, e.clientY - lastPointer.y);
+                if (dist > 2) {
+                    sauceProgress = Math.min(100, sauceProgress + dist * 0.26);
+                    elSauceFill.style.width = `${sauceProgress}%`;
+                    const ratio = sauceProgress / 100;
+                    elSauce.style.opacity = String(Math.min(1, 0.22 + ratio * 0.78));
+                    elSauce.style.transform = `scale(${ratio.toFixed(3)})`;
+
+                    if (Math.random() < 0.1) playTone(560 + sauceProgress * 2, 0.05, 'triangle');
+
+                    if (sauceProgress >= 100) {
+                        finishSauceAndDropSucuk();
+                    }
+                }
+            }
+            lastPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        function stopDraggingSpoon() {
+            if (!draggingSpoon) return;
+            draggingSpoon = false;
+            lastPointer = null;
+            elSpreader.classList.remove('dragging');
+        }
+        window.addEventListener('pointerup', stopDraggingSpoon);
+        window.addEventListener('pointercancel', stopDraggingSpoon);
+
+        function handleCheeseClick() {
+            if (step !== 'need_cheese') {
+                sayInfo('Şu an kaşar sırası değil!');
+                return;
+            }
+            step = 'need_olive';
+            clearHighlights();
+            elBtnCheese.classList.add('used');
+            elBtnOlive.classList.add('highlight');
+            addToppings(cheeseItems, 'cheese');
+            spawnPop('Kaşar döküldü!', 53, 60);
+            playTone(680, 0.16, 'triangle');
+            setSpeakers(false, true);
+            setBubble(elBubblePenguin, 'Azıcıkta zeytiinn');
+            setBubble(elBubbleShark, null);
+            elStatus.textContent = '';
+        }
+
+        function handleOliveClick() {
+            if (step !== 'need_olive') {
+                sayInfo('Şu an zeytin sırası değil!');
+                return;
+            }
+            step = 'need_pepper';
+            clearHighlights();
+            elBtnOlive.classList.add('used');
+            elBtnPepper.classList.add('highlight');
+            addToppings(oliveItems, 'olive');
+            spawnPop('Zeytinler tamam!', 53, 60);
+            playTone(740, 0.16, 'triangle');
+            setSpeakers(false, true);
+            setBubble(elBubblePenguin, 'Son olarak biber döktür!');
+            elStatus.textContent = 'Bibere tıkla!';
+        }
+
+        function handlePepperClick() {
+            if (step !== 'need_pepper') {
+                sayInfo('Şu an biber sırası değil!');
+                return;
+            }
+            step = 'done';
+            clearHighlights();
+            elBtnPepper.classList.add('used');
+            addToppings(pepperItems, 'pepper');
+            spawnPop('Mis gibi oldu!', 53, 60);
+            playTone(840, 0.22, 'triangle');
+            setSpeakers(false, true);
+            setBubble(elBubblePenguin, 'Harika oldu, fırına gidelim!');
+            setBubble(elBubbleShark, 'Yaşasınn 🍕');
+            elStatus.textContent = '';
+            elActionBtn.disabled = false;
+            elActionBtn.classList.remove('opacity-60');
+            elActionBtn.textContent = 'Devam et';
+        }
+
+        function goNextPage() {
+            if (step !== 'done') return;
+            window.location.href = 'index7.html';
+        }
+
+        function sayInfo(text) {
+            elStatus.textContent = text;
+            playTone(520, 0.08);
+        }
+
+        function resetToppings() {
+            seq += 1;
+            step = 'need_sauce';
+            draggingSpoon = false;
+            sauceProgress = 0;
+            lastPointer = null;
+            clearHighlights();
+            elBtnSauce.classList.add('highlight');
+            [elBtnSauce, elBtnSucuk, elBtnCheese, elBtnOlive, elBtnPepper]
+                .forEach(b => b.classList.remove('used'));
+            elShark.classList.remove('on-pizza');
+            elSpreader.classList.remove('visible', 'dragging');
+            elSpreader.style.left = '53%';
+            elSpreader.style.top = '72%';
+            elSauceMeter.classList.remove('show');
+            elSauceFill.style.width = '0%';
+            elSauce.style.opacity = '0';
+            elSauce.style.transform = 'scale(0)';
+            elToppingLayer.innerHTML = '';
+            setSpeakers(false, false);
+            setBubble(elBubbleShark, 'Ben de yardım ediyim! 🍖');
+            setBubble(elBubblePenguin, 'Salçaya tıkla annee');
+            elStatus.textContent = '';
+            elActionBtn.disabled = true;
+            elActionBtn.classList.add('opacity-60');
+            elActionBtn.textContent = 'Önce malzemeleri ekle';
+        }
+    </script>
+</body>
+</html>

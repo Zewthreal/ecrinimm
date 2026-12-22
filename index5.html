@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { ubuntu: ['Ubuntu', 'sans-serif'] },
+                    colors: {
+                        cream: '#FDF8F3',
+                        blush: '#F9E4E8',
+                        blushDark: '#E8B4BC',
+                        warmText: '#5A4D4A',
+                        mutedText: '#8E7F7B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: #FDF8F3;
+            color: #5A4D4A;
+            background-image: radial-gradient(#E8B4BC 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .soft-card { box-shadow: 0 12px 32px -8px rgba(90, 77, 74, 0.08); }
+        .btn-press:active { transform: scale(0.96); }
+
+        .kitchen-scene {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 2px solid #E8B4BC;
+            background: #F7EFE6;
+            user-select: none;
+            touch-action: none;
+        }
+
+        /* 1. Şahıs Mutfak Duvarı */
+        .kitchen-wall {
+            position: absolute;
+            inset: 0 0 36% 0;
+            background:
+                radial-gradient(circle at 50% 24%, rgba(255, 248, 232, 0.94) 0%, rgba(245, 230, 211, 0.78) 60%, rgba(226, 203, 180, 0.88) 100%);
+        }
+        .kitchen-tiles {
+            position: absolute;
+            inset: 24% 0 0 0;
+            background-image:
+                linear-gradient(to right, rgba(186, 154, 132, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 154, 132, 0.22) 1px, transparent 1px);
+            background-size: 28px 22px;
+            opacity: 0.7;
+        }
+        .kitchen-shelf {
+            position: absolute;
+            top: 16%;
+            left: 14%;
+            right: 14%;
+            height: 8px;
+            border-radius: 999px;
+            background: #B88765;
+            box-shadow: 0 4px 10px rgba(90, 77, 74, 0.16);
+        }
+        .shelf-jar {
+            position: absolute;
+            bottom: 100%;
+            width: 22px;
+            height: 28px;
+            border-radius: 6px 6px 4px 4px;
+            border: 1.5px solid rgba(90, 77, 74, 0.25);
+        }
+        .shelf-jar::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            right: 2px;
+            height: 6px;
+            border-radius: 3px;
+            background: #D9A679;
+        }
+
+        /* 1. Şahıs POV Ahşap Masa */
+        .pov-table {
+            position: absolute;
+            left: -8%;
+            right: -8%;
+            bottom: -18%;
+            height: 59%;
+            background:
+                linear-gradient(180deg, #D9A87E 0%, #C68F63 22%, #B27B50 78%, #98653E 100%);
+            border-top: 4px solid #EBC5A2;
+            border-radius: 26% 26% 0 0;
+            box-shadow:
+                inset 0 12px 24px rgba(255, 245, 232, 0.28),
+                0 -8px 20px rgba(90, 77, 74, 0.14);
+            z-index: 12;
+        }
+        .table-grain {
+            position: absolute;
+            inset: 14% 8%;
+            border-radius: 999px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 36px,
+                rgba(110, 68, 38, 0.07) 37px,
+                transparent 42px
+            );
+            pointer-events: none;
+        }
+
+        /* Masanın kenarında bekleyen çocuklar */
+        .kid-pov {
+            position: absolute;
+            bottom: 29%;
+            width: 82px;
+            height: 82px;
+            z-index: 10;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: left 0.72s cubic-bezier(0.25, 0.85, 0.35, 1),
+                        right 0.72s cubic-bezier(0.25, 0.85, 0.35, 1),
+                        bottom 0.52s cubic-bezier(0.25, 0.9, 0.35, 1),
+                        transform 0.38s ease,
+                        opacity 0.35s ease;
+        }
+        .kid-pov.shark { left: 4%; }
+        .kid-pov.penguin { right: 4%; }
+
+        .kid-pov.shark.snatching {
+            left: 56%;
+            bottom: 35%;
+            z-index: 9;
+        }
+        .kid-pov.shark.on-table {
+            left: 14%;
+            bottom: 38%;
+            transform: scale(1.02);
+            z-index: 28;
+        }
+        .kid-pov.shark.pouring-cup {
+            left: 16%;
+            bottom: 38%;
+            transform: scale(1.02) rotate(10deg);
+            z-index: 28;
+        }
+        .kid-pov.shark.on-bowl {
+            left: 34%;
+            bottom: 40%;
+            transform: scale(1.03);
+            z-index: 28;
+        }
+        .kid-pov.shark.struggling {
+            left: 34%;
+            bottom: 40%;
+            transform: scale(1.03) rotate(-6deg);
+            z-index: 28;
+        }
+
+        .kid-pov img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            filter: drop-shadow(0 6px 8px rgba(90, 77, 74, 0.22));
+        }
+
+        @keyframes talkHop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-7px) scale(1.05); }
+        }
+        .kid-pov.speaking:not(.on-table):not(.pouring-cup):not(.on-bowl):not(.struggling) {
+            animation: talkHop 0.62s ease-in-out infinite;
+        }
+
+        /* Elinin içindeki UN paketi */
+        .hand-flour {
+            position: absolute;
+            right: -12px;
+            bottom: 8px;
+            width: 26px;
+            height: 32px;
+            border-radius: 6px 6px 9px 9px;
+            background: linear-gradient(180deg, #FFFDF8 0%, #EFE4D2 100%);
+            border: 1.5px solid #C8B08E;
+            box-shadow: 0 4px 8px rgba(90, 77, 74, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+            font-weight: 700;
+            color: #8C6D4F;
+            opacity: 0;
+            transform: scale(0.6) rotate(0deg);
+            transition: opacity 0.25s ease, transform 0.35s ease, left 0.35s ease, top 0.35s ease, right 0.35s ease, bottom 0.35s ease;
+            z-index: 31;
+            pointer-events: none;
+        }
+        .hand-flour.show { opacity: 1; transform: scale(1) rotate(-14deg); }
+        .kitchen-scene .hand-flour.dumping {
+            position: absolute;
+            right: auto;
+            bottom: auto;
+            left: calc(25% + 14px);
+            top: calc(56% - 22px);
+            opacity: 1;
+            transform: scale(1.02) rotate(-112deg);
+        }
+
+        /* Dökülen un çizgisi */
+        .flour-stream {
+            position: absolute;
+            left: 25%;
+            top: 56%;
+            width: 8px;
+            height: 0;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 253, 248, 0.95), rgba(235, 218, 192, 0.35));
+            z-index: 29;
+            opacity: 0;
+            pointer-events: none;
+            transition: height 0.22s ease, opacity 0.22s ease;
+        }
+        .flour-stream.active {
+            height: 44px;
+            opacity: 1;
+        }
+
+        /* Tarif kağıdı */
+        .recipe-paper {
+            position: absolute;
+            bottom: 10px;
+            width: 28px;
+            height: 34px;
+            border-radius: 4px;
+            background: #FFFDF7;
+            border: 1.5px solid #D9C3A3;
+            box-shadow: 0 3px 8px rgba(90, 77, 74, 0.22);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            padding: 4px;
+            opacity: 0;
+            transform: scale(0.7);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 22;
+            pointer-events: none;
+        }
+        .recipe-paper::before,
+        .recipe-paper::after {
+            content: '';
+            height: 2px;
+            border-radius: 2px;
+            background: #C6B196;
+        }
+        .recipe-paper.show { opacity: 1; transform: scale(1); }
+        .recipe-paper.on-penguin { right: -10px; }
+        .recipe-paper.on-shark { left: -10px; }
+
+        .kid-bubble {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            width: max-content;
+            max-width: 182px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1.5px solid #E8B4BC;
+            color: #5A4D4A;
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            text-align: center;
+            padding: 5px 8px;
+            border-radius: 13px;
+            box-shadow: 0 4px 12px rgba(90, 77, 74, 0.14);
+            opacity: 0;
+            transform: translateY(4px) scale(0.94);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 32;
+            pointer-events: none;
+        }
+        .kid-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            border: 6px solid transparent;
+            border-top-color: #E8B4BC;
+        }
+        .kid-bubble.shark-b { left: 2px; }
+        .kid-bubble.shark-b::after { left: 24px; }
+        .kid-pov.on-table .kid-bubble.shark-b,
+        .kid-pov.pouring-cup .kid-bubble.shark-b,
+        .kid-pov.on-bowl .kid-bubble.shark-b,
+        .kid-pov.struggling .kid-bubble.shark-b {
+            transform: translateY(0) scale(1);
+            left: -16px;
+        }
+        .kid-bubble.penguin-b { right: 2px; }
+        .kid-bubble.penguin-b::after { right: 24px; }
+        .kid-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* Masadaki Malzemeler */
+        .dough-items {
+            position: absolute;
+            inset: 0;
+            z-index: 18;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+        .dough-items.visible { opacity: 1; pointer-events: auto; }
+
+        .item-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: transform 0.22s ease, filter 0.22s ease, opacity 0.25s ease;
+        }
+        .item-btn:hover { transform: translate(-50%, -56%) scale(1.05); }
+        .item-btn.highlight { filter: drop-shadow(0 0 8px rgba(232, 180, 188, 0.95)); }
+        .item-btn.held { opacity: 0; pointer-events: none; }
+        .item-tag {
+            font-size: 9px;
+            font-weight: 700;
+            color: #5A4D4A;
+            background: rgba(255, 255, 255, 0.93);
+            border: 1px solid #E8B4BC;
+            padding: 1px 6px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* 3D Önümüzdeki Kase */
+        .bowl-wrap {
+            left: 55%;
+            top: 76%;
+            width: 148px;
+            height: 88px;
+            cursor: default;
+            transition: opacity 0.35s ease;
+        }
+        .bowl-wrap.hidden-bowl {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .bowl-3d {
+            position: relative;
+            width: 144px;
+            height: 76px;
+            filter: drop-shadow(0 10px 14px rgba(74, 43, 24, 0.28));
+        }
+        .bowl-rim {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            right: 4px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #EFE5DC 0%, #D3C0B1 100%);
+            border: 2px solid #B59D8A;
+            overflow: hidden;
+            z-index: 2;
+        }
+        .bowl-cavity {
+            position: absolute;
+            inset: 5px 7px 4px 7px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 45%, #8A6F5E 0%, #5B4538 100%);
+            box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+        .bowl-flour-layer {
+            position: absolute;
+            left: 50%;
+            top: 56%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 92%;
+            height: 76%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 42% 35%, #FFFDF8 0%, #EADAC3 78%, #D2B896 100%);
+            transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1), background 0.5s ease;
+        }
+        .bowl-flour-layer.cups-1 { transform: translate(-50%, -52%) scale(0.72); }
+        .bowl-flour-layer.cups-2 { transform: translate(-50%, -55%) scale(1.02); }
+        .bowl-flour-layer.wet {
+            background: radial-gradient(circle at 42% 38%, #F8E5BE 0%, #E7C893 75%, #CFA56B 100%);
+            transform: translate(-50%, -54%) scale(1.06);
+        }
+        .bowl-body {
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            bottom: 2px;
+            height: 54px;
+            border-radius: 10px 10px 66px 66px;
+            background:
+                linear-gradient(90deg,
+                    rgba(166, 140, 121, 0.85) 0%,
+                    rgba(255, 250, 246, 0.98) 28%,
+                    rgba(247, 239, 232, 0.96) 62%,
+                    rgba(150, 123, 105, 0.88) 100%);
+            border: 2px solid #C2ACA0;
+            border-top: 0;
+            z-index: 1;
+        }
+
+        /* Karıştırma Aleti (Çırpma Teli) */
+        .whisk-tool {
+            position: absolute;
+            left: 41%;
+            top: 72%;
+            width: 24px;
+            height: 56px;
+            transform: translate(-50%, -50%) rotate(-18deg);
+            transform-origin: 50% 85%;
+            z-index: 24;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, left 0.35s ease, top 0.35s ease, transform 0.25s ease;
+        }
+        .whisk-tool.show { opacity: 1; }
+        .whisk-tool.in-bowl {
+            left: 55%;
+            top: 63%;
+            transform: translate(-50%, -50%) rotate(8deg);
+        }
+        .whisk-handle {
+            position: absolute;
+            top: 0;
+            left: 8px;
+            width: 8px;
+            height: 30px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #D9A87E 0%, #9E6B43 100%);
+        }
+        .whisk-wires {
+            position: absolute;
+            bottom: 0;
+            left: 3px;
+            width: 18px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid #CFD6DC;
+            box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+        }
+
+        /* Dinlenince oluşan hamur topu */
+        .dough-ball {
+            position: absolute;
+            left: 55%;
+            top: 76%;
+            width: 74px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 32%, #FFF3D6 0%, #E7C893 72%, #C99D63 100%);
+            border: 2px solid #C69B63;
+            box-shadow: 0 6px 12px rgba(90, 77, 74, 0.22);
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            z-index: 25;
+            transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.3s ease, width 0.5s ease, height 0.5s ease, border-radius 0.5s ease;
+        }
+        .dough-ball.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        .dough-ball.rolled {
+            width: 136px;
+            height: 78px;
+            border-radius: 48%;
+        }
+
+        /* Merdane */
+        .rolling-pin {
+            position: absolute;
+            left: 72%;
+            top: 72%;
+            width: 66px;
+            height: 16px;
+            transform: translate(-50%, -50%) rotate(-28deg);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 27;
+            transition: opacity 0.3s ease, left 0.3s ease, top 0.3s ease, transform 0.25s ease;
+        }
+        .rolling-pin.show { opacity: 1; }
+        .rolling-pin::before {
+            content: '';
+            position: absolute;
+            inset: 2px 10px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #E8BE96 0%, #B88255 100%);
+            border: 1.5px solid #8E5E36;
+        }
+        .rolling-pin::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 5px;
+            height: 6px;
+            border-radius: 999px;
+            background: #9B673D;
+            box-shadow: 56px 0 0 #9B673D;
+            width: 10px;
+        }
+
+        /* Un Paketi */
+        .flour-bag { left: 13%; top: 73%; }
+        .flour-shape {
+            width: 42px;
+            height: 50px;
+            border-radius: 10px 10px 14px 14px;
+            background: linear-gradient(180deg, #FFFDF8 0%, #EFE4D2 100%);
+            border: 2px solid #D5C2A5;
+            box-shadow: 0 5px 10px rgba(90, 77, 74, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: #8C6D4F;
+        }
+
+        /* Bardak */
+        .cup-item { left: 28%; top: 82%; }
+        .cup-glass {
+            position: relative;
+            width: 34px;
+            height: 42px;
+            border-radius: 4px 4px 10px 10px;
+            background: rgba(255, 255, 255, 0.58);
+            border: 2px solid rgba(255, 255, 255, 0.94);
+            box-shadow: 0 5px 10px rgba(90, 77, 74, 0.18);
+            overflow: hidden;
+            transition: transform 0.45s cubic-bezier(0.34, 1.25, 0.64, 1);
+        }
+        .cup-flour {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 0%;
+            background: #FBF4E6;
+            transition: height 0.35s ease;
+        }
+        .cup-item.has-flour .cup-flour { height: 74%; }
+        .cup-item.pouring .cup-glass {
+            transform: translate(62px, -34px) rotate(-74deg);
+        }
+
+        /* Ilık Su Termosu */
+        .thermos-item { left: 74%; top: 61%; }
+        .thermos-shape {
+            width: 28px;
+            height: 44px;
+            border-radius: 8px 8px 10px 10px;
+            background: linear-gradient(180deg, #9AC8E2 0%, #689FBD 100%);
+            border: 1.5px solid #4A7A94;
+            box-shadow: 0 4px 8px rgba(90, 77, 74, 0.18);
+            position: relative;
+        }
+        .thermos-shape::before {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: 5px;
+            right: 5px;
+            height: 8px;
+            border-radius: 4px 4px 0 0;
+            background: #E8B4BC;
+        }
+
+        /* Maya, Şeker, Zeytinyağı */
+        .yeast-item  { left: 83%; top: 66%; }
+        .sugar-item  { left: 91%; top: 74%; }
+        .oil-item    { left: 83%; top: 84%; }
+
+        .mini-pack {
+            width: 30px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(90, 77, 74, 0.25);
+            box-shadow: 0 4px 8px rgba(90, 77, 74, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+        .oil-bottle {
+            width: 24px;
+            height: 44px;
+            border-radius: 8px 8px 10px 10px;
+            background: linear-gradient(180deg, #E3D16A 0%, #B89D2C 100%);
+            border: 1.5px solid #8D761B;
+            box-shadow: 0 4px 8px rgba(90, 77, 74, 0.18);
+            position: relative;
+        }
+        .oil-bottle::before {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: 6px;
+            right: 6px;
+            height: 8px;
+            border-radius: 3px 3px 0 0;
+            background: #C95B4B;
+        }
+
+        /* Karıştırma ilerleme çubuğu */
+        .mix-meter {
+            position: absolute;
+            left: 50%;
+            top: 8%;
+            transform: translateX(-50%);
+            width: 170px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1.5px solid #E8B4BC;
+            border-radius: 999px;
+            padding: 3px 8px;
+            z-index: 35;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .mix-meter.show { opacity: 1; }
+        .mix-bar-bg {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: #F9E4E8;
+            overflow: hidden;
+        }
+        .mix-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: #E8B4BC;
+            transition: width 0.12s linear;
+        }
+
+        @keyframes flourPuff {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+            100% { opacity: 0; transform: translate(-50%, -34px) scale(1.25); }
+        }
+        .puff-txt {
+            position: absolute;
+            z-index: 40;
+            font-size: 11px;
+            font-weight: 700;
+            color: #5A4D4A;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid #E8B4BC;
+            padding: 2px 9px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: flourPuff 0.95s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 flex flex-col items-center justify-center antialiased selection:bg-blush selection:text-warmText">
+    <main class="w-full max-w-md mx-auto space-y-4">
+        <div class="bg-white/95 rounded-[2rem] p-4 soft-card border-2 border-blush space-y-3">
+            <!-- Üst Bar -->
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="min-w-0 flex items-center gap-2">
+                    <h1 class="text-lg font-bold text-warmText truncate">🍕</h1>
+                    <p id="status-text" class="text-xs text-mutedText truncate"></p>
+                </div>
+            </div>
+
+            <!-- 1. Şahıs Mutfak Sahnesi -->
+            <div id="kitchen-scene" class="kitchen-scene">
+                <div class="kitchen-wall"></div>
+                <div class="kitchen-tiles"></div>
+
+                <!-- Karıştırma / Açma İlerleme Çubuğu -->
+                <div id="mix-meter" class="mix-meter">
+                    <div id="mix-label" class="text-[9px] font-bold text-center text-warmText mb-1">Sağa sola karıştır</div>
+                    <div class="mix-bar-bg">
+                        <div id="mix-bar-fill" class="mix-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Üst Raf -->
+                <div class="kitchen-shelf">
+                    <div class="shelf-jar" style="left: 12%; background: #F5D6A7;"></div>
+                    <div class="shelf-jar" style="left: 26%; background: #E98A7A;"></div>
+                    <div class="shelf-jar" style="right: 26%; background: #B8D4A8;"></div>
+                    <div class="shelf-jar" style="right: 11%; background: #F7E7B5;"></div>
+                </div>
+
+                <!-- Masanın Kenarında Bekleyen Çocuklar -->
+                <div id="kid-shark" class="kid-pov shark">
+                    <div id="bubble-shark" class="kid-bubble shark-b show">Pizza yapalım anne! 🍕</div>
+                    <div id="paper-shark" class="recipe-paper on-shark"></div>
+                    <img src="images/shark.png" alt="Köpek Balığı">
+                </div>
+
+                <div id="hand-flour" class="hand-flour">UN</div>
+                <div id="flour-stream" class="flour-stream"></div>
+
+                <div id="kid-penguin" class="kid-pov penguin">
+                    <div id="bubble-penguin" class="kid-bubble penguin-b show">Eveet, pizzaa! 💕</div>
+                    <div id="paper-penguin" class="recipe-paper on-penguin show"></div>
+                    <img src="images/bunny.png" alt="Penguen">
+                </div>
+
+                <!-- 1. Şahıs POV Masa -->
+                <div class="pov-table">
+                    <div class="table-grain"></div>
+                </div>
+
+                <!-- Hamur Malzemeleri -->
+                <div id="dough-items" class="dough-items">
+                    <button id="btn-flour" class="item-btn flour-bag highlight" onclick="handleFlourClick()" aria-label="Un">
+                        <div class="flour-shape">UN</div>
+                        <span class="item-tag">Un</span>
+                    </button>
+
+                    <button id="btn-cup" class="item-btn cup-item" onclick="handleCupClick()" aria-label="Bardak">
+                        <div class="cup-glass">
+                            <div class="cup-flour"></div>
+                        </div>
+                        <span id="cup-tag" class="item-tag">Bardak (0/2)</span>
+                    </button>
+
+                    <!-- 3D Kase -->
+                    <div id="bowl-wrap" class="item-btn bowl-wrap" aria-label="Kase">
+                        <div class="bowl-3d">
+                            <div class="bowl-rim">
+                                <div class="bowl-cavity">
+                                    <div id="bowl-flour-layer" class="bowl-flour-layer"></div>
+                                </div>
+                            </div>
+                            <div class="bowl-body"></div>
+                        </div>
+                        <span id="bowl-tag" class="item-tag">Kase: <span id="bowl-cups">0</span>/2 un</span>
+                    </div>
+
+                    <!-- Çırpma Teli / Karıştırma Aleti -->
+                    <div id="whisk-tool" class="whisk-tool">
+                        <div class="whisk-handle"></div>
+                        <div class="whisk-wires"></div>
+                    </div>
+
+                    <!-- Dinlenmiş Hamur Topu -->
+                    <div id="dough-ball" class="dough-ball"></div>
+
+                    <!-- Merdane -->
+                    <div id="rolling-pin" class="rolling-pin"></div>
+
+                    <!-- Ilık Su Termosu -->
+                    <button id="btn-thermos" class="item-btn thermos-item" onclick="handleThermosClick()" aria-label="Ilık Su">
+                        <div class="thermos-shape"></div>
+                        <span class="item-tag">Ilık Su</span>
+                    </button>
+
+                    <button id="btn-yeast" class="item-btn yeast-item" onclick="handleYeastClick()" aria-label="Maya">
+                        <div class="mini-pack" style="background: #F6E2BC;">🌾</div>
+                        <span class="item-tag">Maya</span>
+                    </button>
+
+                    <button id="btn-sugar" class="item-btn sugar-item" onclick="handleSugarClick()" aria-label="Şeker">
+                        <div class="mini-pack" style="background: #FFF6FA;">🍬</div>
+                        <span class="item-tag">Şeker</span>
+                    </button>
+
+                    <button id="btn-oil" class="item-btn oil-item" onclick="handleOilClick()" aria-label="Zeytinyağı">
+                        <div class="oil-bottle"></div>
+                        <span class="item-tag">Zeytinyağı</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alt Aksiyon Butonu -->
+            <div class="pt-1">
+                <button id="action-btn" onclick="handleActionBtn()" class="btn-press w-full text-sm font-bold bg-blushDark hover:opacity-95 text-white py-2.5 px-4 rounded-2xl transition shadow-sm">
+                    Başla
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const elScene = document.getElementById('kitchen-scene');
+        const elShark = document.getElementById('kid-shark');
+        const elPenguin = document.getElementById('kid-penguin');
+        const elBubbleShark = document.getElementById('bubble-shark');
+        const elBubblePenguin = document.getElementById('bubble-penguin');
+        const elPaperShark = document.getElementById('paper-shark');
+        const elPaperPenguin = document.getElementById('paper-penguin');
+        const elHandFlour = document.getElementById('hand-flour');
+        const elFlourStream = document.getElementById('flour-stream');
+        const elDoughItems = document.getElementById('dough-items');
+        const elBtnFlour = document.getElementById('btn-flour');
+        const elBtnCup = document.getElementById('btn-cup');
+        const elBowlWrap = document.getElementById('bowl-wrap');
+        const elBtnThermos = document.getElementById('btn-thermos');
+        const elBtnYeast = document.getElementById('btn-yeast');
+        const elBtnSugar = document.getElementById('btn-sugar');
+        const elBtnOil = document.getElementById('btn-oil');
+        const elWhisk = document.getElementById('whisk-tool');
+        const elDoughBall = document.getElementById('dough-ball');
+        const elRollingPin = document.getElementById('rolling-pin');
+        const elMixMeter = document.getElementById('mix-meter');
+        const elMixLabel = document.getElementById('mix-label');
+        const elMixFill = document.getElementById('mix-bar-fill');
+        const elCupTag = document.getElementById('cup-tag');
+        const elBowlCups = document.getElementById('bowl-cups');
+        const elBowlFlour = document.getElementById('bowl-flour-layer');
+        const elStatus = document.getElementById('status-text');
+        const elActionBtn = document.getElementById('action-btn');
+        const elSoundBtn = document.getElementById('sound-btn');
+
+        let seq = 0;
+        let phase = 'intro';
+        let cupHasFlour = false;
+        let cupsInBowl = 0;
+        let mixProgress = 0;
+        let lastPointerX = null;
+        let rollProgress = 0;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function setStatus(text) {
+            if (elStatus) elStatus.textContent = text;
+        }
+
+        function playTone(freq = 520, duration = 0.12, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            if (elSoundBtn) elSoundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function setBubble(el, text) {
+            if (!text) {
+                el.classList.remove('show');
+                return;
+            }
+            el.textContent = text;
+            el.classList.add('show');
+        }
+
+        function setSpeakers(sharkTalk, penguinTalk) {
+            elShark.classList.toggle('speaking', Boolean(sharkTalk));
+            elPenguin.classList.toggle('speaking', Boolean(penguinTalk));
+        }
+
+        function spawnPuff(text, leftPct = 50, topPct = 56) {
+            const p = document.createElement('div');
+            p.className = 'puff-txt';
+            p.textContent = text;
+            p.style.left = `${leftPct}%`;
+            p.style.top = `${topPct}%`;
+            elScene.appendChild(p);
+            setTimeout(() => p.remove(), 1100);
+        }
+
+        function setActionButton(text, enabled = true, mode = 'start') {
+            elActionBtn.textContent = text;
+            elActionBtn.disabled = !enabled;
+            elActionBtn.dataset.mode = mode;
+            elActionBtn.classList.toggle('opacity-60', !enabled);
+        }
+
+        function clearHighlights() {
+            [elBtnFlour, elBtnCup, elBtnThermos, elBtnYeast, elBtnSugar, elBtnOil]
+                .forEach(b => b.classList.remove('highlight'));
+        }
+
+        function handleActionBtn() {
+            const mode = elActionBtn.dataset.mode || 'start';
+            if (mode === 'start') startDoughFlow();
+            else if (mode === 'confirm') pourFlourIntoCupOnTable();
+            else if (mode === 'next_index6') window.location.href = 'index6.html';
+        }
+
+        function positionHandFlourAtShark() {
+            const sceneRect = elScene.getBoundingClientRect();
+            const sharkRect = elShark.getBoundingClientRect();
+            elHandFlour.style.left = `${sharkRect.right - sceneRect.left - 14}px`;
+            elHandFlour.style.top = `${sharkRect.bottom - sceneRect.top - 40}px`;
+            elHandFlour.style.right = 'auto';
+            elHandFlour.style.bottom = 'auto';
+        }
+
+        function startDoughFlow() {
+            const cur = ++seq;
+            phase = 'recipe';
+            cupHasFlour = false;
+            cupsInBowl = 0;
+            mixProgress = 0;
+            rollProgress = 0;
+            setActionButton('Tarif anlatılıyor...', false, 'start');
+
+            elBowlWrap.classList.remove('hidden-bowl');
+            elBtnFlour.classList.remove('held');
+            elHandFlour.classList.remove('show', 'dumping');
+            elFlourStream.classList.remove('active');
+            elShark.classList.remove('snatching', 'on-table', 'pouring-cup', 'on-bowl', 'struggling');
+            elBtnCup.classList.remove('has-flour', 'pouring', 'highlight');
+            elWhisk.classList.remove('show', 'in-bowl');
+            elDoughBall.classList.remove('show', 'rolled');
+            elBowlFlour.style.opacity = '';
+            elRollingPin.classList.remove('show');
+            elMixMeter.classList.remove('show');
+            elMixFill.style.width = '0%';
+            elCupTag.textContent = 'Bardak (0/2)';
+            elBowlCups.textContent = '0';
+            elBowlFlour.classList.remove('cups-1', 'cups-2', 'wet');
+
+            elDoughItems.classList.add('visible');
+            setStatus('');
+
+            const steps = [
+                [0, () => {
+                    elPaperPenguin.classList.add('show');
+                    elPaperShark.classList.remove('show');
+                    setSpeakers(false, true);
+                    setBubble(elBubblePenguin, 'Anne ben anlatıcam tarifi!');
+                    setBubble(elBubbleShark, null);
+                    playTone(540, 0.14);
+                }],
+                [1600, () => {
+                    elShark.classList.add('snatching');
+                    setSpeakers(true, false);
+                    setBubble(elBubbleShark, 'Hayır, ben!');
+                    playTone(460, 0.14);
+                }],
+                [2400, () => {
+                    elPaperPenguin.classList.remove('show');
+                    elPaperShark.classList.add('show');
+                    elShark.classList.remove('snatching');
+                }],
+                [3800, () => {
+                    setSpeakers(false, true);
+                    setBubble(elBubblePenguin, 'Ee söylesene, seni bekliyoruz!');
+                    playTone(580, 0.14);
+                }],
+                [5300, () => {
+                    setSpeakers(true, false);
+                    setBubble(elBubbleShark, 'Ben okuma bilmiyom ki 😅');
+                    playTone(420, 0.16);
+                }],
+                [7000, () => {
+                    elPaperShark.classList.remove('show');
+                    elPaperPenguin.classList.add('show');
+                    setSpeakers(false, true);
+                    setBubble(elBubblePenguin, 'Merak etme anne, ben okurum!');
+                    playTone(660, 0.16, 'triangle');
+                }],
+                [8600, () => {
+                    setSpeakers(false, false);
+                    setBubble(elBubblePenguin, 'İlk 2 bardak un dökcez kaseye!');
+                    setBubble(elBubbleShark, 'Una tıkla anne 🌾');
+                    phase = 'need_flour';
+                    clearHighlights();
+                    elBtnFlour.classList.add('highlight');
+                    setStatus('');
+                    setActionButton('Önce una tıkla', false, 'start');
+                }]
+            ];
+
+            steps.forEach(([delay, fn]) => {
+                setTimeout(() => {
+                    if (cur !== seq || phase === 'aborted') return;
+                    fn();
+                }, delay);
+            });
+        }
+
+        function handleFlourClick() {
+            if (phase !== 'need_flour') {
+                sayInfo('Şu an un sırası değil! 🌾');
+                return;
+            }
+            phase = 'ready_confirm';
+            clearHighlights();
+            elBtnFlour.classList.add('held');
+            positionHandFlourAtShark();
+            elHandFlour.classList.add('show');
+            elHandFlour.classList.remove('dumping');
+
+            setSpeakers(true, false);
+            setBubble(elBubbleShark, 'Anne ben dökerim bardağa!');
+            setStatus('');
+            playTone(620, 0.14, 'triangle');
+            spawnPuff('🌾 Unu aldı!', 18, 62);
+            setActionButton('Tamam', true, 'confirm');
+        }
+
+        function pourFlourIntoCupOnTable() {
+            if (phase !== 'ready_confirm') return;
+            const cur = ++seq;
+            phase = 'pouring_cup';
+            setActionButton('Dökülüyor...', false, 'confirm');
+            setStatus('');
+
+            elShark.classList.add('on-table');
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elShark.classList.add('pouring-cup');
+                elHandFlour.classList.add('dumping');
+                elFlourStream.classList.add('active');
+                playTone(680, 0.18, 'triangle');
+                spawnPuff('🌾 Bardağa döküldü!', 25, 45);
+            }, 620);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elFlourStream.classList.remove('active');
+                elHandFlour.classList.remove('show', 'dumping');
+                elHandFlour.style.left = '';
+                elHandFlour.style.top = '';
+                elShark.classList.remove('pouring-cup', 'on-table');
+                elBtnFlour.classList.remove('held');
+
+                cupHasFlour = true;
+                phase = 'need_pour';
+                elBtnCup.classList.add('has-flour', 'highlight');
+                elCupTag.textContent = 'Bardak (dolu)';
+                setSpeakers(false, false);
+                setBubble(elBubbleShark, 'Bardağa tıkla annee');
+                setStatus('');
+                setActionButton('Bardağı kaseye dök', false, 'confirm');
+            }, 1550);
+        }
+
+        function handleCupClick() {
+            if (phase !== 'need_pour' || !cupHasFlour) {
+                sayInfo(cupsInBowl >= 2 ? '2 bardak un tamam!' : 'Önce una ve Tamam butonuna bas!');
+                return;
+            }
+            cupHasFlour = false;
+            cupsInBowl += 1;
+            elBtnCup.classList.remove('highlight');
+            elBtnCup.classList.add('pouring');
+            playTone(720, 0.16, 'triangle');
+            spawnPuff(`+${cupsInBowl} bardak un!`, 55, 62);
+
+            setTimeout(() => {
+                elBtnCup.classList.remove('pouring', 'has-flour');
+                elBowlCups.textContent = String(cupsInBowl);
+                elBowlFlour.classList.toggle('cups-1', cupsInBowl === 1);
+                elBowlFlour.classList.toggle('cups-2', cupsInBowl >= 2);
+
+                if (cupsInBowl < 2) {
+                    elCupTag.textContent = `Bardak (${cupsInBowl}/2)`;
+                    phase = 'need_flour';
+                    elBtnFlour.classList.add('highlight');
+                    setStatus('');
+                    setBubble(elBubblePenguin, '');
+                    setActionButton('Una tıkla', false, 'start');
+                } else {
+                    elCupTag.textContent = 'Bardak (2/2)';
+                    phase = 'need_water';
+                    clearHighlights();
+                    elBtnThermos.classList.add('highlight');
+                    setSpeakers(false, true);
+                    setBubble(elBubblePenguin, 'Ilık su dök anne kaseye!');
+                    setBubble(elBubbleShark, 'Termosa tıkla anne 🫗');
+                    setStatus('');
+                    setActionButton('Termosa tıkla', false, 'water');
+                }
+            }, 520);
+        }
+
+        function handleThermosClick() {
+            if (phase !== 'need_water') {
+                sayInfo('Şu an ılık su sırası değil!');
+                return;
+            }
+            const cur = ++seq;
+            phase = 'pouring_water';
+            clearHighlights();
+            elBtnThermos.classList.add('pouring');
+            playTone(640, 0.22, 'sine');
+            spawnPuff('💧 Ilık su döküldü!', 55, 58);
+            elBowlFlour.classList.add('wet');
+            setStatus('');
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elBtnThermos.classList.remove('pouring');
+                phase = 'need_yeast';
+                elBtnYeast.classList.add('highlight');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, '1 tatlı kaşığı maya dök anne!');
+                setBubble(elBubbleShark, 'Mayaya tıkla anne 🌾');
+                setStatus('');
+            }, 1050);
+        }
+
+        function handleYeastClick() {
+            if (phase !== 'need_yeast') {
+                sayInfo('Şu an maya sırası değil!');
+                return;
+            }
+            const cur = ++seq;
+            phase = 'pouring_yeast';
+            clearHighlights();
+            playTone(760, 0.18, 'triangle');
+            spawnPuff('🥄 +1 tatlı kaşığı maya!', 55, 56);
+            setStatus('1 tatlı kaşığı maya kaseye döküldü!');
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                phase = 'need_sugar';
+                elBtnSugar.classList.add('highlight');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'Şimdi 1 tatlı kaşığı şeker!');
+                setBubble(elBubbleShark, null);
+                setStatus('Adım 4: Şekere tıkla ve kaseye dök!');
+            }, 1400);
+        }
+
+        function handleSugarClick() {
+            if (phase !== 'need_sugar') {
+                sayInfo('Şu an şeker sırası değil!');
+                return;
+            }
+            const cur = ++seq;
+            phase = 'pouring_sugar';
+            clearHighlights();
+            playTone(740, 0.18, 'triangle');
+            spawnPuff('🍬 +1 tatlı kaşığı şeker!', 55, 56);
+            setStatus('Şeker kaseye döküldü!');
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                phase = 'need_oil';
+                elBtnOil.classList.add('highlight');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, '3 yemek kaşığı zeytinyağı dökcez!');
+                setStatus('Adım 5: Zeytinyağına tıkla!');
+            }, 1500);
+        }
+
+        function handleOilClick() {
+            if (phase !== 'need_oil') {
+                sayInfo('Şu an zeytinyağı sırası değil!');
+                return;
+            }
+            const cur = ++seq;
+            phase = 'pouring_oil';
+            clearHighlights();
+            playTone(660, 0.22, 'triangle');
+            spawnPuff('🫒 +3 yemek kaşığı zeytinyağı!', 55, 54);
+            setStatus('3 yemek kaşığı zeytinyağı döküldü!');
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elWhisk.classList.add('show');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'Şimdi karıştırıcaz anne!');
+                setSpeakers(true, false);
+                setBubble(elBubbleShark, 'Bu iş bende anne!');
+            }, 1550);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elShark.classList.add('on-bowl');
+                elWhisk.classList.add('in-bowl');
+                setBubble(elBubbleShark, 'Ihh ay anne gücüm yetmiyo 😅');
+                setBubble(elBubblePenguin, null);
+                playTone(400, 0.22, 'sine');
+            }, 3500);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'Bırak annem yapsın abicim 💕');
+                setSpeakers(true, false);
+                setBubble(elBubbleShark, 'Tamam...');
+            }, 5900);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'Kardeşim çok acıkmış 😄');
+                setBubble(elBubbleShark, 'Bence de 😋');
+            }, 7400);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elShark.classList.remove('on-bowl');
+                elWhisk.classList.add('show', 'in-bowl');
+                phase = 'user_mixing';
+                mixProgress = 0;
+                lastPointerX = null;
+                elMixLabel.textContent = '';
+                elMixFill.style.width = '0%';
+                elMixMeter.classList.add('show');
+                setSpeakers(false, false);
+                setBubble(elBubblePenguin, 'Hadi anne, sağa sola karıştır!');
+                setBubble(elBubbleShark, null);
+                setStatus('');
+            }, 9600);
+        }
+
+        function handleScenePointerMove(e) {
+            if (phase === 'user_mixing') {
+                const x = e.clientX;
+                if (lastPointerX !== null) {
+                    const delta = Math.abs(x - lastPointerX);
+                    if (delta > 3) {
+                        mixProgress = Math.min(100, mixProgress + delta * 0.24);
+                        elMixFill.style.width = `${mixProgress}%`;
+                        const swing = Math.sin(mixProgress * 0.35) * 32;
+                        elWhisk.style.transform = `translate(calc(-50% + ${swing}px), -50%) rotate(${swing * 0.5}deg)`;
+                        if (Math.random() < 0.12) playTone(560 + (mixProgress * 2), 0.05, 'triangle');
+                        if (mixProgress >= 100) {
+                            finishUserMixing();
+                        }
+                    }
+                }
+                lastPointerX = x;
+            } else if (phase === 'user_rolling') {
+                const x = e.clientX;
+                if (lastPointerX !== null) {
+                    const delta = Math.abs(x - lastPointerX);
+                    if (delta > 3) {
+                        rollProgress = Math.min(100, rollProgress + delta * 0.28);
+                        elMixFill.style.width = `${rollProgress}%`;
+                        const swing = Math.sin(rollProgress * 0.35) * 26;
+                        elRollingPin.style.transform = `translate(calc(-50% + ${swing}px), -50%) rotate(-12deg)`;
+                        if (rollProgress >= 100) {
+                            finishUserRolling();
+                        }
+                    }
+                }
+                lastPointerX = x;
+            }
+        }
+
+        function finishUserMixing() {
+            const cur = ++seq;
+            phase = 'resting';
+            lastPointerX = null;
+            elWhisk.classList.remove('in-bowl', 'show');
+            elWhisk.style.transform = '';
+            elMixMeter.classList.remove('show');
+            setSpeakers(false, true);
+            setBubble(elBubblePenguin, 'Şimdi dinlenmeye bırakcaz anne!');
+            setSpeakers(true, false);
+            setBubble(elBubbleShark, 'Ama ben çok açım!');
+            setStatus('');
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elShark.classList.add('on-bowl');
+                setSpeakers(true, false);
+                setBubble(elBubbleShark, 'Hokus pokus! ⭐');
+                spawnPuff('✨ Hokus pokus! ⭐', 55, 62);
+                playTone(780, 0.22, 'triangle');
+                elBowlWrap.classList.add('hidden-bowl');
+                elDoughBall.classList.add('show');
+            }, 1800);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elShark.classList.remove('on-bowl');
+                phase = 'user_rolling';
+                lastPointerX = null;
+                rollProgress = 0;
+                elRollingPin.classList.add('show');
+                elMixLabel.textContent = '';
+                elMixFill.style.width = '0%';
+                elMixMeter.classList.add('show');
+                setSpeakers(true, false);
+                setBubble(elBubbleShark, 'Hadi aç anne hamuru!');
+                setBubble(elBubblePenguin, null);
+                setStatus('');
+            }, 3900);
+        }
+
+        function finishUserRolling() {
+            phase = 'done_dough';
+            lastPointerX = null;
+            elDoughBall.classList.add('rolled');
+            elRollingPin.classList.remove('show');
+            elRollingPin.style.transform = '';
+            elMixMeter.classList.remove('show');
+            spawnPuff('🍕 Mis gibi açıldı!', 55, 62);
+            playTone(860, 0.25, 'triangle');
+            setSpeakers(false, true);
+            setBubble(elBubblePenguin, '😮 Vay be, harika oldu!');
+            setBubble(elBubbleShark, 'Sıra malzemelerde!');
+            setStatus('');
+            setActionButton('Malzemeleri getirin çocuklar', true, 'next_index6');
+        }
+
+        function sayInfo(text) {
+            setStatus(text);
+            playTone(540, 0.09);
+        }
+
+        elScene.addEventListener('pointermove', handleScenePointerMove);
+        elScene.addEventListener('pointerup', () => { lastPointerX = null; });
+        elScene.addEventListener('pointerleave', () => { lastPointerX = null; });
+    </script>
+</body>
+</html>

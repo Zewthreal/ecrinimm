@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { ubuntu: ['Ubuntu', 'sans-serif'] },
+                    colors: {
+                        cream: '#FDF8F3',
+                        blush: '#F9E4E8',
+                        blushDark: '#E8B4BC',
+                        warmText: '#5A4D4A',
+                        mutedText: '#8E7F7B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: #FDF8F3;
+            color: #5A4D4A;
+            background-image: radial-gradient(#E8B4BC 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .soft-card { box-shadow: 0 12px 32px -8px rgba(90, 77, 74, 0.08); }
+        .btn-press:active { transform: scale(0.96); }
+
+        .kitchen-scene {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 2px solid #E8B4BC;
+            background: #F7EFE6;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .baking-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: radial-gradient(circle at 50% 45%, rgba(255, 232, 198, 0.96) 0%, rgba(235, 168, 128, 0.95) 100%);
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        .baking-overlay.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        @keyframes ovenPulse {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.08) rotate(2deg); }
+        }
+        .baking-icon {
+            font-size: 46px;
+            animation: ovenPulse 1s ease-in-out infinite;
+            filter: drop-shadow(0 6px 12px rgba(90, 77, 74, 0.2));
+        }
+        .baking-bar {
+            width: 180px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1.5px solid #E8B4BC;
+            overflow: hidden;
+        }
+        .baking-fill {
+            width: 0%;
+            height: 100%;
+            background: #D94534;
+            transition: width 2.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .kitchen-wall {
+            position: absolute;
+            inset: 0 0 36% 0;
+            background:
+                radial-gradient(circle at 50% 24%, rgba(255, 248, 232, 0.94) 0%, rgba(245, 230, 211, 0.78) 60%, rgba(226, 203, 180, 0.88) 100%);
+        }
+        .kitchen-tiles {
+            position: absolute;
+            inset: 24% 0 0 0;
+            background-image:
+                linear-gradient(to right, rgba(186, 154, 132, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 154, 132, 0.22) 1px, transparent 1px);
+            background-size: 28px 22px;
+            opacity: 0.7;
+        }
+        .kitchen-shelf {
+            position: absolute;
+            top: 16%;
+            left: 14%;
+            right: 14%;
+            height: 8px;
+            border-radius: 999px;
+            background: #B88765;
+            box-shadow: 0 4px 10px rgba(90, 77, 74, 0.16);
+        }
+        .shelf-jar {
+            position: absolute;
+            bottom: 100%;
+            width: 22px;
+            height: 28px;
+            border-radius: 6px 6px 4px 4px;
+            border: 1.5px solid rgba(90, 77, 74, 0.25);
+        }
+        .shelf-jar::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            right: 2px;
+            height: 6px;
+            border-radius: 3px;
+            background: #D9A679;
+        }
+
+        .pov-table {
+            position: absolute;
+            left: -8%;
+            right: -8%;
+            bottom: -18%;
+            height: 59%;
+            background:
+                linear-gradient(180deg, #D9A87E 0%, #C68F63 22%, #B27B50 78%, #98653E 100%);
+            border-top: 4px solid #EBC5A2;
+            border-radius: 26% 26% 0 0;
+            box-shadow:
+                inset 0 12px 24px rgba(255, 245, 232, 0.28),
+                0 -8px 20px rgba(90, 77, 74, 0.14);
+            z-index: 12;
+        }
+        .table-grain {
+            position: absolute;
+            inset: 14% 8%;
+            border-radius: 999px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 36px,
+                rgba(110, 68, 38, 0.07) 37px,
+                transparent 42px
+            );
+            pointer-events: none;
+        }
+
+        .kid-pov {
+            position: absolute;
+            bottom: 29%;
+            width: 82px;
+            height: 82px;
+            z-index: 10;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        .kid-pov.shark { left: 4%; }
+        .kid-pov.penguin { right: 4%; }
+        .kid-pov.wanting { filter: drop-shadow(0 0 10px rgba(232, 180, 188, 0.95)); }
+        .kid-pov.drop-hover { transform: scale(1.1); }
+        .kid-pov.eating { transform: translateY(-6px) scale(1.08); }
+        .kid-pov img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            filter: drop-shadow(0 6px 8px rgba(90, 77, 74, 0.22));
+        }
+
+        @keyframes talkHop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-7px) scale(1.05); }
+        }
+        .kid-pov.speaking { animation: talkHop 0.62s ease-in-out infinite; }
+
+        .phone-badge {
+            position: absolute;
+            top: 8px;
+            left: -14px;
+            font-size: 18px;
+            opacity: 0;
+            transform: scale(0.6) rotate(0deg);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 36;
+            pointer-events: none;
+            filter: drop-shadow(0 3px 6px rgba(90, 77, 74, 0.22));
+        }
+        @keyframes phoneRing {
+            0%, 100% { transform: scale(1.05) rotate(-14deg); }
+            50% { transform: scale(1.12) rotate(16deg); }
+        }
+        .phone-badge.ringing {
+            opacity: 1;
+            animation: phoneRing 0.34s ease-in-out infinite;
+        }
+        .phone-badge.on-ear {
+            opacity: 1;
+            left: -4px;
+            top: 16px;
+            transform: scale(0.95) rotate(-18deg);
+            animation: none;
+        }
+
+        .kid-bubble {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            width: max-content;
+            max-width: 215px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 1.5px solid #E8B4BC;
+            color: #5A4D4A;
+            font-size: 9.2px;
+            font-weight: 700;
+            line-height: 1.28;
+            text-align: center;
+            padding: 5px 8px;
+            border-radius: 13px;
+            box-shadow: 0 4px 12px rgba(90, 77, 74, 0.14);
+            opacity: 0;
+            transform: translateY(4px) scale(0.94);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 33;
+            pointer-events: none;
+        }
+        .kid-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            border: 6px solid transparent;
+            border-top-color: #E8B4BC;
+        }
+        .kid-bubble.shark-b { left: 2px; }
+        .kid-bubble.shark-b::after { left: 24px; }
+        .kid-bubble.penguin-b { right: 2px; }
+        .kid-bubble.penguin-b::after { right: 24px; }
+        .kid-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+        .pizza-board {
+            position: absolute;
+            left: 50%;
+            top: 71%;
+            width: 210px;
+            height: 120px;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+        }
+        .pizza-board.cutting-mode { cursor: crosshair; }
+        .pizza-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 10px 16px rgba(74, 43, 24, 0.28));
+        }
+
+        .drawn-cut {
+            fill: none;
+            stroke: #4A3733;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.92;
+        }
+
+        .pizza-slice-group {
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+            touch-action: none;
+        }
+        .pizza-board.feeding-mode .pizza-slice-group:not(.eaten) { cursor: grab; }
+        .pizza-board.feeding-mode .pizza-slice-group:active { cursor: grabbing; }
+        .pizza-slice-group.dragging {
+            transition: none;
+            z-index: 40;
+            filter: drop-shadow(0 12px 18px rgba(74, 43, 24, 0.36));
+        }
+        .pizza-slice-group.eaten {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes popFloat {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+            100% { opacity: 0; transform: translate(-50%, -32px) scale(1.2); }
+        }
+        .pop-txt {
+            position: absolute;
+            z-index: 45;
+            font-size: 11px;
+            font-weight: 700;
+            color: #5A4D4A;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #E8B4BC;
+            padding: 2px 9px;
+            border-radius: 999px;
+            pointer-events: none;
+            animation: popFloat 0.95s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 flex flex-col items-center justify-center antialiased selection:bg-blush selection:text-warmText">
+    <main class="w-full max-w-md mx-auto space-y-4">
+        <div class="bg-white/95 rounded-[2rem] p-4 soft-card border-2 border-blush space-y-3">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="min-w-0">
+                    <h1 class="text-lg font-bold text-warmText truncate">Pizza Zamanı 🍕</h1>
+                    <p id="status-text" class="text-xs text-mutedText truncate">Pizza pişiyor...</p>
+                </div>
+            </div>
+            <div id="kitchen-scene" class="kitchen-scene">
+                <div id="baking-overlay" class="baking-overlay">
+                    <div class="baking-icon">🔥🍕</div>
+                    <div class="text-base font-bold text-warmText">Pizza pişiyor...</div>
+                    <div class="baking-bar">
+                        <div id="baking-fill" class="baking-fill"></div>
+                    </div>
+                </div>
+
+                <div class="kitchen-wall"></div>
+                <div class="kitchen-tiles"></div>
+
+                <div class="kitchen-shelf">
+                    <div class="shelf-jar" style="left: 12%; background: #F5D6A7;"></div>
+                    <div class="shelf-jar" style="left: 26%; background: #E98A7A;"></div>
+                    <div class="shelf-jar" style="right: 26%; background: #B8D4A8;"></div>
+                    <div class="shelf-jar" style="right: 11%; background: #F7E7B5;"></div>
+                </div>
+
+                <div id="kid-shark" class="kid-pov shark">
+                    <div id="bubble-shark" class="kid-bubble shark-b">🍕 Pizza istiyorum!</div>
+                    <img src="images/shark.png" alt="Köpek Balığı">
+                </div>
+
+                <div id="kid-penguin" class="kid-pov penguin">
+                    <div id="phone-badge" class="phone-badge">📱</div>
+                    <div id="bubble-penguin" class="kid-bubble penguin-b">🍕 Pizza istiyorum!</div>
+                    <img src="images/bunny.png" alt="Penguen">
+                </div>
+
+                <div class="pov-table">
+                    <div class="table-grain"></div>
+                </div>
+
+                <div id="pizza-board" class="pizza-board">
+                    <svg id="pizza-svg" class="pizza-svg" viewBox="0 0 220 124" aria-label="Pişmiş Pizza">
+                        <defs>
+                            <clipPath id="clip-slice-0"><path id="clip-path-0" d=""/></clipPath>
+                            <clipPath id="clip-slice-1"><path id="clip-path-1" d=""/></clipPath>
+                            <clipPath id="clip-slice-2"><path id="clip-path-2" d=""/></clipPath>
+                            <clipPath id="clip-slice-3"><path id="clip-path-3" d=""/></clipPath>
+                            <g id="pizza-art">
+                                <ellipse cx="110" cy="64" rx="92" ry="52" fill="#D59A4B" stroke="#9D6826" stroke-width="3"/>
+                                <ellipse cx="110" cy="64" rx="80" ry="43" fill="#C93B2B"/>
+                                <ellipse cx="110" cy="64" rx="75" ry="39" fill="#F5C44E"/>
+                                <ellipse cx="72" cy="48" rx="9" ry="6.5" fill="#A62B1E" stroke="#68160E" stroke-width="1.2"/>
+                                <ellipse cx="145" cy="46" rx="9" ry="6.5" fill="#A62B1E" stroke="#68160E" stroke-width="1.2"/>
+                                <ellipse cx="82" cy="81" rx="9" ry="6.5" fill="#A62B1E" stroke="#68160E" stroke-width="1.2"/>
+                                <ellipse cx="144" cy="79" rx="9" ry="6.5" fill="#A62B1E" stroke="#68160E" stroke-width="1.2"/>
+                                <ellipse cx="110" cy="63" rx="9" ry="6.5" fill="#A62B1E" stroke="#68160E" stroke-width="1.2"/>
+                                <circle cx="96" cy="40" r="4.5" fill="#2F3338"/>
+                                <circle cx="96" cy="40" r="1.8" fill="#D96B52"/>
+                                <circle cx="128" cy="86" r="4.5" fill="#2F3338"/>
+                                <circle cx="128" cy="86" r="1.8" fill="#D96B52"/>
+                                <path d="M56 64 Q67 57 76 64" fill="none" stroke="#3F8A43" stroke-width="3.2" stroke-linecap="round"/>
+                                <path d="M148 62 Q158 55 167 62" fill="none" stroke="#3F8A43" stroke-width="3.2" stroke-linecap="round"/>
+                            </g>
+                        </defs>
+
+                        <use id="whole-pizza" href="#pizza-art"/>
+
+                        <g id="sliced-pieces" style="display: none;">
+                            <g id="slice-0" class="pizza-slice-group" data-slice="0" clip-path="url(#clip-slice-0)" onpointerdown="startSliceDrag(0, event)">
+                                <use href="#pizza-art"/>
+                            </g>
+                            <g id="slice-1" class="pizza-slice-group" data-slice="1" clip-path="url(#clip-slice-1)" onpointerdown="startSliceDrag(1, event)">
+                                <use href="#pizza-art"/>
+                            </g>
+                            <g id="slice-2" class="pizza-slice-group" data-slice="2" clip-path="url(#clip-slice-2)" onpointerdown="startSliceDrag(2, event)">
+                                <use href="#pizza-art"/>
+                            </g>
+                            <g id="slice-3" class="pizza-slice-group" data-slice="3" clip-path="url(#clip-slice-3)" onpointerdown="startSliceDrag(3, event)">
+                                <use href="#pizza-art"/>
+                            </g>
+                        </g>
+
+                        <g id="user-cuts"></g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="pt-1">
+                <button id="action-btn" onclick="handleAction()" disabled class="btn-press w-full text-sm font-bold bg-blushDark text-white py-2.5 px-4 rounded-2xl transition shadow-sm opacity-60">
+                    Pişiyor...
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const elScene = document.getElementById('kitchen-scene');
+        const elOverlay = document.getElementById('baking-overlay');
+        const elFill = document.getElementById('baking-fill');
+        const elShark = document.getElementById('kid-shark');
+        const elPenguin = document.getElementById('kid-penguin');
+        const elPhone = document.getElementById('phone-badge');
+        const elBubbleShark = document.getElementById('bubble-shark');
+        const elBubblePenguin = document.getElementById('bubble-penguin');
+        const elBoard = document.getElementById('pizza-board');
+        const elSvg = document.getElementById('pizza-svg');
+        const elWholePizza = document.getElementById('whole-pizza');
+        const elSlicedPieces = document.getElementById('sliced-pieces');
+        const elUserCuts = document.getElementById('user-cuts');
+        const elStatus = document.getElementById('status-text');
+        const elActionBtn = document.getElementById('action-btn');
+
+        let seq = 0;
+        let phase = 'baking';
+        let isDrawing = false;
+        let activePath = null;
+        let strokePoints = [];
+        let cutAngles = [];
+        let sliceRestOffsets = [
+            { x: 0, y: 0 },
+            { x: 0, y: 0 },
+            { x: 0, y: 0 },
+            { x: 0, y: 0 }
+        ];
+        let dragState = null;
+        let sharkRemaining = 2;
+        let penguinRemaining = 2;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playTone(freq = 560, duration = 0.14, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+
+        function playRingTone() {
+            playTone(880, 0.12, 'sine');
+            setTimeout(() => playTone(1046, 0.12, 'sine'), 140);
+            setTimeout(() => playTone(880, 0.14, 'sine'), 280);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function setBubble(el, text) {
+            if (!text) {
+                el.classList.remove('show');
+                return;
+            }
+            el.textContent = text;
+            el.classList.add('show');
+        }
+
+        function setSpeakers(sharkTalk, penguinTalk) {
+            elShark.classList.toggle('speaking', Boolean(sharkTalk));
+            elPenguin.classList.toggle('speaking', Boolean(penguinTalk));
+        }
+
+        function spawnPop(text, leftPct = 50, topPct = 62) {
+            const p = document.createElement('div');
+            p.className = 'pop-txt';
+            p.textContent = text;
+            p.style.left = `${leftPct}%`;
+            p.style.top = `${topPct}%`;
+            elScene.appendChild(p);
+            setTimeout(() => p.remove(), 1000);
+        }
+
+        function updateHungerBubbles() {
+            elShark.classList.toggle('wanting', sharkRemaining > 0);
+            elPenguin.classList.toggle('wanting', penguinRemaining > 0);
+
+            setBubble(elBubbleShark, sharkRemaining > 0 ? `🍕 Pizza istiyorum! (${sharkRemaining})` : 'Doydum valla 😋');
+            setBubble(elBubblePenguin, penguinRemaining > 0 ? `🍕 Pizza istiyorum! (${penguinRemaining})` : 'Ellerine sağlık! 🥰');
+        }
+
+        function toSvgPoint(clientX, clientY) {
+            const rect = elSvg.getBoundingClientRect();
+            return {
+                x: ((clientX - rect.left) / rect.width) * 220,
+                y: ((clientY - rect.top) / rect.height) * 124
+            };
+        }
+
+        function buildSectorPath(startRad, endRad) {
+            const cx = 110;
+            const cy = 64;
+            const r = 135;
+            const x1 = cx + Math.cos(startRad) * r;
+            const y1 = cy + Math.sin(startRad) * r;
+            const x2 = cx + Math.cos(endRad) * r;
+            const y2 = cy + Math.sin(endRad) * r;
+            return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+        }
+
+        function splitPizzaAlongDrawnCuts() {
+            let a1 = cutAngles[0] ?? 0;
+            let a2 = cutAngles[1] ?? (Math.PI / 2);
+            let diff = (a2 - a1) % Math.PI;
+            if (diff < 0) diff += Math.PI;
+            if (diff < 0.38 || diff > Math.PI - 0.38) {
+                a2 = a1 + Math.PI / 2;
+            }
+
+            const rays = [a1, a2, a1 + Math.PI, a2 + Math.PI]
+                .map(r => ((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2))
+                .sort((x, y) => x - y);
+
+            elWholePizza.style.display = 'none';
+            elSlicedPieces.style.display = 'block';
+
+            for (let i = 0; i < 4; i++) {
+                const start = rays[i];
+                const end = rays[(i + 1) % 4];
+                const span = end > start ? end - start : (Math.PI * 2 - start + end);
+                const mid = start + span / 2;
+                const clipEl = document.getElementById(`clip-path-${i}`);
+                clipEl.setAttribute('d', buildSectorPath(start, start + span));
+
+                const dx = Math.cos(mid) * 11;
+                const dy = Math.sin(mid) * 8;
+                sliceRestOffsets[i] = { x: dx, y: dy };
+                const sliceGroup = document.getElementById(`slice-${i}`);
+                requestAnimationFrame(() => {
+                    sliceGroup.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+                });
+            }
+        }
+
+        function startBaking() {
+            const cur = ++seq;
+            phase = 'baking';
+            isDrawing = false;
+            activePath = null;
+            strokePoints = [];
+            cutAngles = [];
+            dragState = null;
+            sharkRemaining = 2;
+            penguinRemaining = 2;
+
+            elOverlay.classList.remove('done');
+            elFill.style.transition = 'none';
+            elFill.style.width = '0%';
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    elFill.style.transition = 'width 2.2s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                    elFill.style.width = '100%';
+                });
+            });
+
+            elUserCuts.innerHTML = '';
+            elWholePizza.style.display = 'block';
+            elSlicedPieces.style.display = 'none';
+            elBoard.classList.remove('cutting-mode', 'feeding-mode');
+            elPhone.classList.remove('ringing', 'on-ear');
+            document.querySelectorAll('.pizza-slice-group').forEach(s => {
+                s.classList.remove('eaten', 'dragging');
+                s.style.transform = '';
+            });
+            elShark.classList.remove('eating', 'wanting', 'drop-hover');
+            elPenguin.classList.remove('eating', 'wanting', 'drop-hover');
+            setBubble(elBubbleShark, null);
+            setBubble(elBubblePenguin, null);
+            elStatus.textContent = 'Pizza pişiyor...';
+            elActionBtn.disabled = true;
+            elActionBtn.classList.add('opacity-60');
+            elActionBtn.textContent = 'Pişiyor...';
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elOverlay.classList.add('done');
+                phase = 'manual_cut';
+                elBoard.classList.add('cutting-mode');
+                playTone(720, 0.18, 'triangle');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'Çizgi çekerek pizzayı kes annişş');
+                setBubble(elBubbleShark, 'Çok acıktım annecim 😋');
+                elStatus.textContent = '';
+                elActionBtn.textContent = 'Önce pizzayı kes (0/2)';
+            }, 2400);
+        }
+
+        elSvg.addEventListener('pointerdown', (e) => {
+            if (phase !== 'manual_cut') return;
+            e.preventDefault();
+            isDrawing = true;
+            const pt = toSvgPoint(e.clientX, e.clientY);
+            strokePoints = [pt];
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.classList.add('drawn-cut');
+            path.setAttribute('d', `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+            elUserCuts.appendChild(path);
+            activePath = path;
+            playTone(620, 0.06, 'triangle');
+        });
+
+        function startSliceDrag(idx, e) {
+            if (phase !== 'feeding') return;
+            const elSlice = document.getElementById(`slice-${idx}`);
+            if (!elSlice || elSlice.classList.contains('eaten')) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const rect = elSvg.getBoundingClientRect();
+            const scaleX = 220 / rect.width;
+            const scaleY = 124 / rect.height;
+
+            dragState = {
+                idx,
+                el: elSlice,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                scaleX,
+                scaleY,
+                dx: sliceRestOffsets[idx].x,
+                dy: sliceRestOffsets[idx].y
+            };
+            elSlice.classList.add('dragging');
+            playTone(620, 0.07, 'sine');
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (phase === 'manual_cut' && isDrawing && activePath) {
+                const pt = toSvgPoint(e.clientX, e.clientY);
+                const last = strokePoints[strokePoints.length - 1];
+                if (Math.hypot(pt.x - last.x, pt.y - last.y) < 3) return;
+                strokePoints.push(pt);
+                activePath.setAttribute('d', activePath.getAttribute('d') + ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+                return;
+            }
+
+            if (phase === 'feeding' && dragState) {
+                const deltaSvgX = (e.clientX - dragState.startClientX) * dragState.scaleX;
+                const deltaSvgY = (e.clientY - dragState.startClientY) * dragState.scaleY;
+                dragState.dx = sliceRestOffsets[dragState.idx].x + deltaSvgX;
+                dragState.dy = sliceRestOffsets[dragState.idx].y + deltaSvgY;
+                dragState.el.style.transform = `translate(${dragState.dx.toFixed(1)}px, ${dragState.dy.toFixed(1)}px)`;
+
+                const sRect = elShark.getBoundingClientRect();
+                const pRect = elPenguin.getBoundingClientRect();
+                const overShark = e.clientX >= sRect.left - 18 && e.clientX <= sRect.right + 18 && e.clientY >= sRect.top - 18 && e.clientY <= sRect.bottom + 18;
+                const overPenguin = e.clientX >= pRect.left - 18 && e.clientX <= pRect.right + 18 && e.clientY >= pRect.top - 18 && e.clientY <= pRect.bottom + 18;
+                elShark.classList.toggle('drop-hover', overShark && sharkRemaining > 0);
+                elPenguin.classList.toggle('drop-hover', overPenguin && penguinRemaining > 0);
+            }
+        });
+
+        function finishPointerAction(e) {
+            if (phase === 'manual_cut' && isDrawing) {
+                isDrawing = false;
+                if (!activePath) return;
+                const start = strokePoints[0];
+                const end = strokePoints[strokePoints.length - 1];
+                const span = start && end ? Math.hypot(end.x - start.x, end.y - start.y) : 0;
+                if (span < 28) {
+                    activePath.remove();
+                    activePath = null;
+                    strokePoints = [];
+                    elStatus.textContent = `Çizgi kısa kaldı, baştan sona çek (${cutAngles.length}/2)`;
+                    return;
+                }
+                const angle = Math.atan2(end.y - start.y, end.x - start.x);
+                cutAngles.push(angle);
+                activePath = null;
+                strokePoints = [];
+                playTone(760, 0.14, 'triangle');
+
+                if (cutAngles.length < 2) {
+                    setBubble(elBubblePenguin, 'Güzel kestin anne! Bir çizgi daha çek!');
+                    elStatus.textContent = ``;
+                    elActionBtn.textContent = ``;
+                } else {
+                    splitPizzaAlongDrawnCuts();
+                    elUserCuts.innerHTML = '';
+                    phase = 'feeding';
+                    elBoard.classList.remove('cutting-mode');
+                    elBoard.classList.add('feeding-mode');
+                    spawnPop('4 dilimi de sürükle! 🍕', 50, 56);
+                    updateHungerBubbles();
+                    elStatus.textContent = '2 şer dilim pizza yedir';
+                    elActionBtn.disabled = false;
+                    elActionBtn.classList.remove('opacity-60');
+                    elActionBtn.textContent = 'Dilimleri sürükleyerek yedir';
+                }
+                return;
+            }
+
+            if (phase === 'feeding' && dragState) {
+                const { idx, el } = dragState;
+                dragState = null;
+                el.classList.remove('dragging');
+                elShark.classList.remove('drop-hover');
+                elPenguin.classList.remove('drop-hover');
+
+                const sRect = elShark.getBoundingClientRect();
+                const pRect = elPenguin.getBoundingClientRect();
+                const overShark = e.clientX >= sRect.left - 22 && e.clientX <= sRect.right + 22 && e.clientY >= sRect.top - 22 && e.clientY <= sRect.bottom + 22;
+                const overPenguin = e.clientX >= pRect.left - 22 && e.clientX <= pRect.right + 22 && e.clientY >= pRect.top - 22 && e.clientY <= pRect.bottom + 22;
+
+                if (overShark && sharkRemaining > 0) {
+                    consumeSlice(idx, 'shark');
+                } else if (overPenguin && penguinRemaining > 0) {
+                    consumeSlice(idx, 'penguin');
+                } else {
+                    const rest = sliceRestOffsets[idx];
+                    el.style.transform = `translate(${rest.x.toFixed(1)}px, ${rest.y.toFixed(1)}px)`;
+                    elStatus.textContent = 'Dilimi isteyen çocuğun üstüne bırak!';
+                }
+            }
+        }
+        window.addEventListener('pointerup', finishPointerAction);
+        window.addEventListener('pointercancel', finishPointerAction);
+
+        function consumeSlice(idx, target) {
+            const elSlice = document.getElementById(`slice-${idx}`);
+            if (!elSlice || elSlice.classList.contains('eaten')) return;
+            elSlice.classList.add('eaten');
+
+            if (target === 'shark') {
+                sharkRemaining -= 1;
+                elShark.classList.add('eating');
+                spawnPop('Nyam nyam! 🍕', 22, 50);
+                setSpeakers(true, false);
+                playTone(540, 0.16, 'triangle');
+                setTimeout(() => elShark.classList.remove('eating'), 600);
+            } else {
+                penguinRemaining -= 1;
+                elPenguin.classList.add('eating');
+                spawnPop('Mmm nefis! 🍕', 78, 50);
+                setSpeakers(false, true);
+                playTone(680, 0.16, 'triangle');
+                setTimeout(() => elPenguin.classList.remove('eating'), 600);
+            }
+
+            updateHungerBubbles();
+            const eatenTotal = 4 - (sharkRemaining + penguinRemaining);
+            elStatus.textContent = `Yedirildi (${eatenTotal}/4) — Köpek balığı: ${2 - sharkRemaining}/2, Penguen: ${2 - penguinRemaining}/2`;
+
+            if (sharkRemaining === 0 && penguinRemaining === 0) {
+                startPhoneCallScene();
+            }
+        }
+
+        function startPhoneCallScene() {
+            const cur = ++seq;
+            phase = 'phone_scene';
+            elBoard.classList.remove('feeding-mode');
+            elShark.classList.remove('wanting');
+            elPenguin.classList.remove('wanting');
+            elActionBtn.disabled = true;
+            elActionBtn.classList.add('opacity-60');
+            elActionBtn.textContent = 'Telefon çalıyor...';
+
+            // 1. Telefon çalıyor
+            elPhone.classList.add('ringing');
+            setSpeakers(false, true);
+            setBubble(elBubbleShark, null);
+            setBubble(elBubblePenguin, 'Dırıııt! 📱 Telefonum çalıyor!');
+            elStatus.textContent = 'Penguenin telefonu çalıyor...';
+            playRingTone();
+
+            // 2. Kulağına götürüp konuşuyor
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elPhone.classList.remove('ringing');
+                elPhone.classList.add('on-ear');
+                setSpeakers(false, true);
+                setBubble(elBubblePenguin, 'aa babişş biliyo musun biz annemle pizza yaptıkk');
+                elStatus.textContent = 'Penguen babişle konuşuyor...';
+                playTone(690, 0.15, 'triangle');
+            }, 1700);
+
+            // 3. Kapatıyor
+            setTimeout(() => {
+                if (cur !== seq) return;
+                setBubble(elBubblePenguin, 'tamam baba görüşürüz');
+                playTone(580, 0.14, 'triangle');
+            }, 4300);
+
+            setTimeout(() => {
+                if (cur !== seq) return;
+                elPhone.classList.remove('on-ear');
+                setSpeakers(false, false);
+                setBubble(elBubblePenguin, null);
+                playTone(420, 0.16, 'sine');
+            }, 6200);
+
+            // 4. Anneye aktarıyor
+            setTimeout(() => {
+                if (cur !== seq) return;
+                setSpeakers(true, false);
+                setBubble(elBubblePenguin, 'anne babiş seni çok özlemiş, seni ısırmak istiyomuş ama korkma biz seni saklarız');
+                elStatus.textContent = 'Penguen annesine anlatıyor...';
+                playTone(730, 0.16, 'triangle');
+            }, 6900);
+
+            // 5. Köpek balığı cevabı
+            setTimeout(() => {
+                if (cur !== seq) return;
+                setSpeakers(true, false);
+                setBubble(elBubbleShark, 'hiiğ evet saklarız anne');
+                elStatus.textContent = 'Köpek balığı: hiiğ evet saklarız anne';
+                playTone(620, 0.18, 'triangle');
+            }, 9900);
+
+            // 6. index8 geçişi hazır
+            setTimeout(() => {
+                if (cur !== seq) return;
+                phase = 'ready_next';
+                setSpeakers(false, false);
+                elStatus.textContent = '';
+                elActionBtn.disabled = false;
+                elActionBtn.classList.remove('opacity-60');
+                elActionBtn.textContent = 'Devam';
+            }, 12100);
+        }
+
+        function handleAction() {
+            if (phase === 'ready_next') {
+                window.location.href = 'index8.html';
+            }
+        }
+
+        function restartScene() {
+            startBaking();
+        }
+
+        startBaking();
+    </script>
+</body>
+</html>

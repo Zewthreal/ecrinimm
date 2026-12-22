@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { ubuntu: ['Ubuntu', 'sans-serif'] },
+                    colors: {
+                        cream: '#FDF8F3',
+                        blush: '#F9E4E8',
+                        blushDark: '#E8B4BC',
+                        warmText: '#5A4D4A',
+                        mutedText: '#8E7F7B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: #FDF8F3;
+            color: #5A4D4A;
+            background-image: radial-gradient(#E8B4BC 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .soft-card { box-shadow: 0 12px 32px -8px rgba(90, 77, 74, 0.08); }
+        .btn-press:active { transform: scale(0.96); }
+
+        .door-scene {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 2px solid #E8B4BC;
+            background: #EFE3DA;
+            user-select: none;
+            perspective: 950px;
+        }
+
+        .speech-toast {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: calc(100% - 24px);
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.97);
+            border: 2px solid #E8B4BC;
+            color: #5A4D4A;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(90, 77, 74, 0.14);
+            white-space: nowrap;
+        }
+
+        /* Seçenek paneli */
+        .action-bar {
+            position: absolute;
+            top: 66%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 45;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 1.15rem;
+            background: rgba(253, 248, 243, 0.94);
+            border: 2px solid #E8B4BC;
+            box-shadow: 0 10px 24px rgba(90, 77, 74, 0.18);
+            backdrop-filter: blur(4px);
+        }
+        .action-btn {
+            width: 100%;
+            min-width: 176px;
+            background: #FFFFFF;
+            border: 2px solid #E8B4BC;
+            color: #5A4D4A;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(90, 77, 74, 0.1);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .action-btn.primary {
+            background: #E8B4BC;
+            border-color: #D99AA4;
+            color: #FFFFFF;
+        }
+
+        /* İçerideki Oda */
+        .room-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, #FFF4D6 0%, #F7DFC6 68%, #CFA98E 68%, #BD9378 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.55s ease;
+            z-index: 8;
+        }
+        .room-bg.revealed {
+            opacity: 1;
+        }
+        .room-rug {
+            position: absolute;
+            bottom: 3%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 22%;
+            border-radius: 999px 999px 20px 20px;
+            background: #F4C8D2;
+            border: 2px solid #E8B4BC;
+            opacity: 0.85;
+        }
+
+        .kid-sprite {
+            position: absolute;
+            bottom: 6%;
+            width: 92px;
+            height: 92px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 18;
+            transition: transform 0.35s ease;
+        }
+        .kid-sprite.shark { left: 10%; }
+        .kid-sprite.penguin { right: 10%; }
+        .kid-sprite.caught { transform: translateY(-4px) scale(1.04); }
+
+        @keyframes talkBob {
+            0%, 100% { transform: translateY(-4px) scale(1.04) rotate(0deg); }
+            30% { transform: translateY(-11px) scale(1.08) rotate(-3deg); }
+            65% { transform: translateY(-3px) scale(1.03) rotate(3deg); }
+        }
+        .kid-sprite.speaking {
+            animation: talkBob 0.62s ease-in-out infinite;
+        }
+
+        .kid-sprite img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            filter: drop-shadow(0 3px 4px rgba(90, 77, 74, 0.18));
+        }
+
+        /* Karakterlerin tam üstünde kuyruklu konuşma balonları */
+        .kid-bubble {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            width: max-content;
+            max-width: 146px;
+            background: #FFFFFF;
+            border: 1.5px solid #E8B4BC;
+            color: #5A4D4A;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.25;
+            text-align: center;
+            padding: 5px 9px;
+            border-radius: 13px;
+            box-shadow: 0 4px 12px rgba(90, 77, 74, 0.14);
+            opacity: 0;
+            transform: translateY(6px) scale(0.92);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 35;
+            pointer-events: none;
+        }
+        .kid-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            border: 6px solid transparent;
+            border-top-color: #E8B4BC;
+        }
+        .kid-bubble.shark-bubble { left: 6px; }
+        .kid-bubble.shark-bubble::after { left: 26px; }
+        .kid-bubble.penguin-bubble { right: 6px; }
+        .kid-bubble.penguin-bubble::after { right: 26px; }
+        .kid-bubble.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Kapı */
+        .door-frame {
+            position: absolute;
+            inset: 10% 31% 4% 31%;
+            z-index: 24;
+            transform-style: preserve-3d;
+            border-bottom: 4px solid #7A4B33;
+            transition: inset 0.95s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.1s ease 0.25s;
+        }
+        .door-frame.is-open {
+            inset: 10% 62% 4% 5%;
+            z-index: 9;
+            border-bottom-color: transparent;
+        }
+        .door-panel {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, #C79272 0%, #A97254 100%);
+            border: 3px solid #8A583E;
+            border-radius: 14px 14px 4px 4px;
+            transform-origin: left center;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            box-shadow: 4px 4px 18px rgba(66, 39, 25, 0.26);
+            position: relative;
+        }
+        .door-panel::before {
+            content: '';
+            position: absolute;
+            inset: 10px 12px;
+            border: 2px solid rgba(255, 240, 228, 0.35);
+            border-radius: 8px;
+        }
+        .door-knob {
+            position: absolute;
+            right: 11px;
+            top: 54%;
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: #F6D58E;
+            border: 2px solid #9B6A2B;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .door-panel.open {
+            transform: rotateY(-102deg) scaleX(0.68);
+            pointer-events: none;
+            opacity: 0.72;
+        }
+
+        @keyframes doorWhisper {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-2px) rotate(-0.8deg); }
+            75% { transform: translateX(2px) rotate(0.8deg); }
+        }
+        .door-whisper {
+            animation: doorWhisper 1.3s ease-in-out infinite;
+        }
+
+        @keyframes floatHeart {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+            100% { opacity: 0; transform: translate(-50%, -56px) scale(1.3); }
+        }
+        .pop-heart {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 1.35rem;
+            animation: floatHeart 0.9s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 flex flex-col items-center justify-center antialiased selection:bg-blush selection:text-warmText">
+    <main class="w-full max-w-md mx-auto space-y-4">
+        <div class="bg-white/95 rounded-[2rem] p-4 soft-card border-2 border-blush space-y-3">
+            <!-- Üst Bar -->
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="min-w-0">
+                    <h1 class="text-lg font-bold text-warmText truncate"></h1>
+                    <p id="status-text" class="text-xs text-mutedText truncate"></p>
+                </div>
+                </div>
+            </div>
+
+            <!-- Sahne -->
+            <div id="door-scene" class="door-scene">
+                <div id="speech-toast" class="speech-toast"></div>
+
+                <!-- Seçenek Butonları -->
+                <div id="action-bar" class="action-bar hidden">
+                    <button id="btn-what-doing" onclick="handleWhatDoing()" class="btn-press action-btn">
+                        Napıyorsunuz burda?
+                    </button>
+                    <button id="btn-food-ready" onclick="goToFood()" class="btn-press action-btn primary">
+                        Yemek hazır
+                    </button>
+                </div>
+
+                <!-- İçerideki Oda -->
+                <div id="room-bg" class="room-bg">
+                    <div class="room-rug"></div>
+
+                    <div id="kid-shark" class="kid-sprite shark">
+                        <div id="bubble-shark" class="kid-bubble shark-bubble">Saçmalama aras!</div>
+                        <img src="images/shark.png" alt="Köpek Balığı">
+                    </div>
+
+                    <div id="kid-penguin" class="kid-sprite penguin">
+                        <div id="bubble-penguin" class="kid-bubble penguin-bubble">Aras ama annem!</div>
+                        <img src="images/bunny.png" alt="Penguen">
+                    </div>
+                </div>
+
+                <!-- Kapı -->
+                <div id="door-frame" class="door-frame">
+                    <div id="door-panel" class="door-panel door-whisper" onclick="openDoor()" role="button" tabindex="0" aria-label="Kapıyı aç">
+                        <div class="door-knob"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Butonlar -->
+        </div>
+    </main>
+
+    <script>
+        const elScene = document.getElementById('door-scene');
+        const elDoorFrame = document.getElementById('door-frame');
+        const elDoor = document.getElementById('door-panel');
+        const elRoom = document.getElementById('room-bg');
+        const elShark = document.getElementById('kid-shark');
+        const elPenguin = document.getElementById('kid-penguin');
+        const elToast = document.getElementById('speech-toast');
+        const elActionBar = document.getElementById('action-bar');
+        const elBtnWhat = document.getElementById('btn-what-doing');
+        const elBtnFood = document.getElementById('btn-food-ready');
+        const elStatus = document.getElementById('status-text');
+        const elBubbleShark = document.getElementById('bubble-shark');
+        const elBubblePenguin = document.getElementById('bubble-penguin');
+
+        let isOpening = false;
+        let readyForFoodBtn = false;
+        let seq = 0;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playTone(freq = 440, duration = 0.14, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function spawnHeart(xPct, yPct, symbol = '💞') {
+            const h = document.createElement('span');
+            h.className = 'pop-heart';
+            h.textContent = symbol;
+            h.style.left = `${xPct}%`;
+            h.style.top = `${yPct}%`;
+            elScene.appendChild(h);
+            setTimeout(() => h.remove(), 900);
+        }
+
+        function setSpeakers(sharkSpeaking, penguinSpeaking) {
+            elShark.classList.toggle('speaking', Boolean(sharkSpeaking));
+            elPenguin.classList.toggle('speaking', Boolean(penguinSpeaking));
+        }
+
+        function setBubbles(sharkText, penguinText) {
+            if (sharkText) {
+                elBubbleShark.textContent = sharkText;
+                elBubbleShark.classList.add('show');
+            } else {
+                elBubbleShark.classList.remove('show');
+            }
+
+            if (penguinText) {
+                elBubblePenguin.textContent = penguinText;
+                elBubblePenguin.classList.add('show');
+            } else {
+                elBubblePenguin.classList.remove('show');
+            }
+        }
+
+        function openDoor() {
+            if (isOpening) return;
+            isOpening = true;
+            const currentSeq = ++seq;
+
+            elDoor.classList.remove('door-whisper');
+            elDoorFrame.classList.add('is-open');
+            elDoor.classList.add('open');
+            elRoom.classList.add('revealed');
+            playTone(220, 0.25, 'triangle');
+            elStatus.textContent = 'Kapı yavaşça açılıyor...';
+            elToast.textContent = 'Gıcııırt... 🚪';
+
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                setSpeakers(true, false);
+                setBubbles('Saçmalama aras!', null);
+                elToast.textContent = '🦈: Saçmalama aras!';
+                playTone(460, 0.14);
+            }, 850);
+
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                setSpeakers(false, true);
+                setBubbles(null, 'Aras ama annem!');
+                elToast.textContent = '🐧: Aras ama annem!';
+                playTone(540, 0.14);
+            }, 2450);
+
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                setSpeakers(false, false);
+                setBubbles('...', '...');
+                elToast.textContent = '... 🤫';
+                elStatus.textContent = 'Kapının açıldığını fark ettiler!';
+                playTone(300, 0.12);
+            }, 4050);
+
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                elShark.classList.add('caught');
+                elPenguin.classList.add('caught');
+                setSpeakers(true, true);
+                setBubbles('Aa anne! 😳', 'Aa anne! 💞');
+                elToast.classList.remove('hidden');
+                elToast.textContent = 'Aa anne! 😳💞';
+                elStatus.textContent = 'Yakalandılar!';
+                playTone(740, 0.18, 'triangle');
+                spawnHeart(22, 56, '😳');
+                spawnHeart(78, 56, '💞');
+                setTimeout(() => {
+                    if (currentSeq === seq) setSpeakers(false, false);
+                }, 950);
+            }, 5150);
+
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                elToast.classList.add('hidden');
+                elBtnWhat.classList.remove('hidden');
+                elBtnFood.classList.remove('hidden');
+                elActionBar.classList.remove('hidden');
+                elStatus.textContent = 'Ne diyeceksin?';
+            }, 7150);
+        }
+
+        function handleWhatDoing() {
+            if (readyForFoodBtn) {
+                goToFood();
+                return;
+            }
+            const currentSeq = ++seq;
+
+            // İlk tıklamada buton paneli gizlensin, konuşmalar net görünsün
+            elActionBar.classList.add('hidden');
+            elStatus.textContent = 'Çocuklar kıvırıyor...';
+
+            setSpeakers(true, true);
+            setBubbles('Sohbet ed-...', 'Oyun oynuyoruz anne!');
+            playTone(520, 0.14);
+
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                setSpeakers(true, false);
+                setBubbles('Evet evet, oyun oynuyoruz!', 'Oyun oynuyoruz anne!');
+                playTone(660, 0.16, 'triangle');
+                spawnHeart(30, 52, '😅');
+            }, 1050);
+
+            // "Evet evet, oyun oynuyoruz!" dan 2 saniye sonra sadece tek buton gelsin
+            setTimeout(() => {
+                if (currentSeq !== seq) return;
+                setSpeakers(false, false);
+                elBtnFood.classList.add('hidden');
+                elBtnWhat.textContent = 'Tamam hadi yemeğe gelin';
+                elBtnWhat.classList.add('primary');
+                elActionBar.classList.remove('hidden');
+                readyForFoodBtn = true;
+                elStatus.textContent = 'Yemeğe çağırabilirsin.';
+            }, 3050);
+        }
+
+        function goToFood() {
+            seq += 1;
+            elStatus.textContent = 'Mutfağa geçiliyor...';
+            playTone(720, 0.16, 'triangle');
+            setTimeout(() => {
+                window.location.href = 'index5.html';
+            }, 250);
+        }
+
+        function resetDoor() {
+            seq += 1;
+            isOpening = false;
+            readyForFoodBtn = false;
+            elActionBar.classList.add('hidden');
+            elToast.classList.remove('hidden');
+            elBtnWhat.classList.remove('hidden', 'primary');
+            elBtnWhat.textContent = 'Napıyorsunuz burda?';
+            elBtnFood.classList.remove('hidden');
+            setSpeakers(false, false);
+            elShark.classList.remove('caught');
+            elPenguin.classList.remove('caught');
+            setBubbles(null, null);
+            elRoom.classList.remove('revealed');
+            elDoorFrame.classList.remove('is-open');
+            elDoor.classList.remove('open');
+            void elDoor.offsetWidth;
+            elDoor.classList.add('door-whisper');
+            elStatus.textContent = 'İçeriden fısıltılar geliyor...';
+            elToast.textContent = '';
+        }
+    </script>
+</body>
+</html>

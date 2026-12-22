@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { ubuntu: ['Ubuntu', 'sans-serif'] },
+                    colors: {
+                        cream: '#FDF8F3',
+                        blush: '#F9E4E8',
+                        blushDark: '#E8B4BC',
+                        warmText: '#5A4D4A',
+                        mutedText: '#8E7F7B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: #FDF8F3;
+            color: #5A4D4A;
+            background-image: radial-gradient(#E8B4BC 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .soft-card { box-shadow: 0 12px 32px -8px rgba(90, 77, 74, 0.08); }
+        .btn-press:active { transform: scale(0.96); }
+
+        .scene-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 2px solid #D7EAD2;
+            background: #E9F6FC;
+            user-select: none;
+            touch-action: manipulation;
+            cursor: crosshair;
+        }
+        .scene-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        @keyframes camHit {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, 5px); }
+            55% { transform: translate(4px, -3px); }
+            80% { transform: translate(-2px, 2px); }
+        }
+        .cam-shake { animation: camHit 0.34s ease; }
+
+        .speech-toast {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: calc(100% - 24px);
+            z-index: 60;
+            background: rgba(255, 255, 255, 0.97);
+            border: 2px solid #E8B4BC;
+            color: #5A4D4A;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(90, 77, 74, 0.14);
+            white-space: nowrap;
+        }
+
+        .hider-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .pet-sprite {
+            position: absolute;
+            width: 84px;
+            height: 84px;
+            transform: translate(-50%, -50%) scale(1);
+            transition: left 0.34s cubic-bezier(0.34, 1.35, 0.64, 1),
+                        top 0.34s cubic-bezier(0.34, 1.35, 0.64, 1),
+                        transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+            will-change: left, top, transform;
+        }
+        .pet-sprite img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 8px rgba(28, 48, 22, 0.28));
+        }
+        .pet-sprite.dodge-left {
+            transform: translate(-95%, -68%) rotate(-12deg) scale(1.04);
+        }
+        .pet-sprite.dodge-right {
+            transform: translate(-5%, -68%) rotate(12deg) scale(1.04);
+        }
+        .pet-sprite.hit-bounce {
+            transform: translate(-50%, -88%) rotate(-10deg) scale(1.16);
+            z-index: 42;
+        }
+
+        .ball-shadow {
+            position: absolute;
+            width: 26px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(24, 46, 20, 0.34);
+            transform: translate(-50%, -50%);
+            z-index: 33;
+            pointer-events: none;
+            opacity: 0;
+            filter: blur(1px);
+            transition: opacity 0.2s ease;
+        }
+        .ball-sprite {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            transform: translate(-50%, -50%) scale(0.6);
+            z-index: 52;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                radial-gradient(circle at 30% 28%, #FFFFFF 0%, #FFE4EC 34%, #F28BA8 76%, #C95B7B 100%);
+            border: 2px solid #FFF7FA;
+            box-shadow:
+                inset -4px -5px 8px rgba(130, 35, 65, 0.25),
+                0 8px 16px rgba(52, 34, 42, 0.26);
+            transition: opacity 0.22s ease;
+        }
+        .ball-sprite::after {
+            content: '✦';
+            position: absolute;
+            top: 4px;
+            left: 7px;
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .aim-hint {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 2px dashed rgba(255, 255, 255, 0.92);
+            background: rgba(242, 139, 168, 0.24);
+            transform: translate(-50%, -50%) scale(0.5);
+            z-index: 48;
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.35s ease-out, opacity 0.35s ease-out;
+        }
+        .aim-hint.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        @keyframes floatHeart {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+            100% { opacity: 0; transform: translate(-50%, -56px) scale(1.3); }
+        }
+        .pop-heart {
+            position: absolute;
+            pointer-events: none;
+            z-index: 58;
+            font-size: 1.35rem;
+            animation: floatHeart 0.85s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 flex flex-col items-center justify-center antialiased selection:bg-blush selection:text-warmText">
+    <main class="w-full max-w-md mx-auto space-y-4">
+        <div class="bg-white/95 rounded-[2rem] p-4 soft-card border-2 border-blush space-y-3">
+            <!-- Bahçe Sahnesi -->
+            <div id="scene-wrap" class="scene-wrap">
+                <div id="speech-toast" class="speech-toast">Hazır mısın anne? 💕</div>
+                <div class="scene-layer" style="background: url('images/garden.png') center / cover no-repeat;"></div>
+
+                <!-- Karakter Katmanı -->
+                <div id="hider-layer" class="hider-layer">
+                    <div id="sprite-penguin" class="pet-sprite">
+                        <img src="images/bunny.png" alt="Penguen">
+                    </div>
+                    <div id="sprite-shark" class="pet-sprite">
+                        <img src="images/shark.png" alt="Köpek Balığı">
+                    </div>
+                </div>
+
+                <!-- Top & Gölge & Hedef Halkası -->
+                <div id="aim-hint" class="aim-hint"></div>
+                <div id="ball-shadow" class="ball-shadow"></div>
+                <div id="ball-sprite" class="ball-sprite"></div>
+            </div>
+
+            <div class="pt-1">
+                <button id="enough-btn" onclick="finishWithKids()" class="btn-press w-full text-sm font-bold bg-blushDark hover:opacity-95 text-white py-2.5 px-4 rounded-2xl transition shadow-sm">
+                    Yeter bu kadar çocuklar
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const POS = {
+            shark:   { x: 30, y: 71 },
+            penguin: { x: 66, y: 72 },
+            camera:  { x: 50, y: 108 }
+        };
+
+        const elScene = document.getElementById('scene-wrap');
+        const elToast = document.getElementById('speech-toast');
+        const elBall = document.getElementById('ball-sprite');
+        const elShadow = document.getElementById('ball-shadow');
+        const elAim = document.getElementById('aim-hint');
+        const elEnoughBtn = document.getElementById('enough-btn');
+
+        const pets = {
+            penguin: { el: document.getElementById('sprite-penguin'), name: 'Penguen', x: POS.penguin.x, y: POS.penguin.y },
+            shark:   { el: document.getElementById('sprite-shark'),   name: 'Köpek Balığı', x: POS.shark.x, y: POS.shark.y }
+        };
+
+        let ballState = 'intro'; // 'intro' | 'aim' | 'flying' | 'recover' | 'done'
+        let hits = 0;
+        let roundSeq = 0;
+        const soundEnabled = true;
+        let audioCtx = null;
+        let rafId = null;
+        let dodgeInterval = null;
+        let dodgeReturnTimeout = null;
+
+        function playTone(freq = 520, duration = 0.14, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+
+        function playLaugh() {
+            [620, 740, 680, 820].forEach((f, i) => setTimeout(() => playTone(f, 0.08, 'triangle'), i * 75));
+        }
+
+        function spawnHeart(xPct, yPct, symbol = '💗') {
+            const h = document.createElement('span');
+            h.className = 'pop-heart';
+            h.textContent = symbol;
+            h.style.left = `${xPct}%`;
+            h.style.top = `${yPct}%`;
+            elScene.appendChild(h);
+            setTimeout(() => h.remove(), 850);
+        }
+
+        function stopDodgeLoop() {
+            clearInterval(dodgeInterval);
+            clearTimeout(dodgeReturnTimeout);
+            dodgeInterval = null;
+            dodgeReturnTimeout = null;
+        }
+
+        function startDodgeLoop(seq) {
+            stopDodgeLoop();
+            dodgeInterval = setInterval(() => {
+                if (seq !== roundSeq || ballState !== 'aim') return;
+                const keys = ['penguin', 'shark'];
+                const key = keys[Math.floor(Math.random() * keys.length)];
+                const pet = pets[key];
+                const home = POS[key];
+                const shiftX = key === 'penguin' ? (Math.random() < 0.65 ? 8 : -6) : (Math.random() < 0.65 ? -8 : 6);
+                const shiftY = -3 - Math.random() * 5;
+
+                pet.x = Math.max(15, Math.min(85, home.x + shiftX));
+                pet.y = Math.max(58, Math.min(80, home.y + shiftY));
+                pet.el.classList.add(shiftX < 0 ? 'dodge-left' : 'dodge-right');
+                pet.el.style.left = `${pet.x}%`;
+                pet.el.style.top = `${pet.y}%`;
+
+                dodgeReturnTimeout = setTimeout(() => {
+                    if (seq !== roundSeq) return;
+                    pet.el.classList.remove('dodge-left', 'dodge-right');
+                    if (ballState === 'aim') {
+                        pet.x = home.x;
+                        pet.y = home.y;
+                        pet.el.style.left = `${pet.x}%`;
+                        pet.el.style.top = `${pet.y}%`;
+                    }
+                }, 620);
+            }, 2200);
+        }
+
+        function resetBallVisual() {
+            cancelAnimationFrame(rafId);
+            elBall.style.opacity = '0';
+            elBall.style.transform = 'translate(-50%, -50%) scale(0.2)';
+            elShadow.style.opacity = '0';
+        }
+
+        function placePets() {
+            stopDodgeLoop();
+            pets.penguin.x = POS.penguin.x;
+            pets.penguin.y = POS.penguin.y;
+            pets.shark.x = POS.shark.x;
+            pets.shark.y = POS.shark.y;
+            Object.values(pets).forEach(p => {
+                p.el.classList.remove('dodge-left', 'dodge-right', 'hit-bounce');
+                p.el.style.left = `${p.x}%`;
+                p.el.style.top = `${p.y}%`;
+            });
+        }
+
+        function animateArc({ from, to, duration = 680, scaleStart = 0.72, scaleEnd = 0.72, opacityStart = 1, opacityEnd = 1, arcLift = 20, spin = 360, onDone }) {
+            cancelAnimationFrame(rafId);
+            const t0 = performance.now();
+            elBall.style.opacity = String(opacityStart);
+            elShadow.style.opacity = String(Math.min(1, opacityStart * 0.85));
+
+            function step(now) {
+                const raw = Math.min(1, (now - t0) / duration);
+                const ease = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+                const x = from.x + (to.x - from.x) * ease;
+                const yLinear = from.y + (to.y - from.y) * ease;
+                const lift = Math.sin(raw * Math.PI) * arcLift;
+                const scale = scaleStart + (scaleEnd - scaleStart) * ease;
+                const opacity = opacityStart + (opacityEnd - opacityStart) * ease;
+
+                elBall.style.left = `${x}%`;
+                elBall.style.top = `${yLinear - lift}%`;
+                elBall.style.opacity = String(Math.max(0, opacity));
+                elBall.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${raw * spin}deg)`;
+
+                elShadow.style.left = `${x}%`;
+                elShadow.style.top = `${Math.min(92, yLinear + 10)}%`;
+                elShadow.style.opacity = String(Math.max(0, opacity * 0.75));
+                elShadow.style.transform = `translate(-50%, -50%) scale(${Math.max(0.25, scale * 0.72)})`;
+
+                if (raw < 1) {
+                    rafId = requestAnimationFrame(step);
+                } else if (onDone) {
+                    onDone();
+                }
+            }
+            rafId = requestAnimationFrame(step);
+        }
+
+        function triggerCameraShake() {
+            elScene.classList.remove('cam-shake');
+            void elScene.offsetWidth;
+            elScene.classList.add('cam-shake');
+        }
+
+        function startBallIntro(seq) {
+            ballState = 'intro';
+            placePets();
+            elToast.textContent = 'Tut hadi Aras 🏐';
+
+            animateArc({
+                from: POS.shark,
+                to: POS.penguin,
+                duration: 560,
+                scaleStart: 0.78,
+                scaleEnd: 0.78,
+                arcLift: 16,
+                onDone: () => {
+                    if (seq !== roundSeq || ballState === 'done') return;
+                    playTone(540, 0.1);
+                    elToast.textContent = 'Asıl sen tut';
+
+                    animateArc({
+                        from: POS.penguin,
+                        to: POS.shark,
+                        duration: 560,
+                        scaleStart: 0.78,
+                        scaleEnd: 0.78,
+                        arcLift: 16,
+                        onDone: () => {
+                            if (seq !== roundSeq || ballState === 'done') return;
+                            playTone(600, 0.1);
+                            elToast.textContent = 'Sen de bizle oynar mısın anne? 💕';
+
+                            setTimeout(() => {
+                                if (seq !== roundSeq || ballState === 'done') return;
+                                animateArc({
+                                    from: POS.shark,
+                                    to: POS.camera,
+                                    duration: 780,
+                                    scaleStart: 0.72,
+                                    scaleEnd: 2.35,
+                                    arcLift: 8,
+                                    spin: 540,
+                                    onDone: () => {
+                                        if (seq !== roundSeq || ballState === 'done') return;
+                                        triggerCameraShake();
+                                        playTone(220, 0.16, 'triangle');
+                                        resetBallVisual();
+                                        ballState = 'aim';
+                                        startDodgeLoop(seq);
+                                        elToast.textContent = 'Hadi bizi vur! 🎯';
+                                    }
+                                });
+                            }, 550);
+                        }
+                    });
+                }
+            });
+        }
+
+        function throwBallToCameraFrom(petKey, seq) {
+            ballState = 'recover';
+            const source = { x: pets[petKey].x, y: pets[petKey].y };
+            animateArc({
+                from: source,
+                to: POS.camera,
+                duration: 720,
+                scaleStart: 0.74,
+                scaleEnd: 2.25,
+                arcLift: 10,
+                spin: 480,
+                onDone: () => {
+                    if (seq !== roundSeq || ballState === 'done') return;
+                    triggerCameraShake();
+                    playTone(230, 0.15, 'triangle');
+                    resetBallVisual();
+                    pets.penguin.el.classList.remove('dodge-left', 'dodge-right', 'hit-bounce');
+                    pets.shark.el.classList.remove('dodge-left', 'dodge-right', 'hit-bounce');
+                    pets.penguin.x = POS.penguin.x;
+                    pets.penguin.y = POS.penguin.y;
+                    pets.shark.x = POS.shark.x;
+                    pets.shark.y = POS.shark.y;
+                    pets.penguin.el.style.left = `${POS.penguin.x}%`;
+                    pets.penguin.el.style.top = `${POS.penguin.y}%`;
+                    pets.shark.el.style.left = `${POS.shark.x}%`;
+                    pets.shark.el.style.top = `${POS.shark.y}%`;
+                    ballState = 'aim';
+                    startDodgeLoop(seq);
+                    elToast.textContent = 'Hadi bidaha vur! 🎯';
+                }
+            });
+        }
+
+        elScene.addEventListener('pointerdown', (e) => {
+            if (ballState !== 'aim') return;
+            stopDodgeLoop();
+
+            const rect = elScene.getBoundingClientRect();
+            const tx = ((e.clientX - rect.left) / rect.width) * 100;
+            const ty = ((e.clientY - rect.top) / rect.height) * 100;
+
+            elAim.style.left = `${tx}%`;
+            elAim.style.top = `${ty}%`;
+            elAim.classList.add('show');
+            setTimeout(() => elAim.classList.remove('show'), 380);
+
+            const hitPenguin = Math.hypot(tx - pets.penguin.x, ty - pets.penguin.y) < 16;
+            const hitShark   = Math.hypot(tx - pets.shark.x, ty - pets.shark.y) < 16;
+            const isMiss = !hitPenguin && !hitShark;
+
+            const seq = roundSeq;
+            ballState = 'flying';
+            playTone(460, 0.12);
+
+            animateArc({
+                from: POS.camera,
+                to: isMiss ? { x: tx, y: Math.max(18, ty - 14) } : { x: tx, y: ty },
+                duration: isMiss ? 620 : 520,
+                scaleStart: 2.1,
+                scaleEnd: isMiss ? 0.14 : 0.78,
+                opacityStart: 1,
+                opacityEnd: isMiss ? 0 : 1,
+                arcLift: isMiss ? 24 : 18,
+                spin: -420,
+                onDone: () => {
+                    if (seq !== roundSeq || ballState === 'done') return;
+                    resetBallVisual();
+                    if (isMiss) {
+                        handleMiss(seq);
+                    } else {
+                        handleHit(hitPenguin ? 'penguin' : 'shark', seq);
+                    }
+                }
+            });
+        });
+
+        function handleHit(victimKey, seq) {
+            const victim = pets[victimKey];
+            hits += 1;
+
+            const dodgeClass = victimKey === 'penguin' ? 'dodge-right' : 'dodge-left';
+            victim.el.classList.add('hit-bounce', dodgeClass);
+            victim.x = victimKey === 'penguin' ? Math.min(82, victim.x + 9) : Math.max(16, victim.x - 9);
+            victim.el.style.left = `${victim.x}%`;
+
+            playTone(760, 0.16, 'triangle');
+            spawnHeart(victim.x, victim.y - 24, '🥹');
+            elToast.textContent = 'Beni vurdun anne! 🥹';
+
+            setTimeout(() => {
+                if (seq !== roundSeq || ballState === 'done') return;
+                victim.el.classList.remove('hit-bounce');
+                throwBallToCameraFrom(victimKey, seq);
+            }, 780);
+        }
+
+        function handleMiss(seq) {
+            ballState = 'recover';
+            playLaugh();
+            spawnHeart(50, 44, '😂');
+            elToast.textContent = 'Anne naptıınn 😂';
+
+            setTimeout(() => {
+                if (seq !== roundSeq || ballState === 'done') return;
+                elToast.textContent = 'Bi tane daha topumuz var, bişe olmaz! 🏐';
+            }, 620);
+
+            setTimeout(() => {
+                if (seq !== roundSeq || ballState === 'done') return;
+                throwBallToCameraFrom('penguin', seq);
+            }, 1420);
+        }
+
+        function finishWithKids() {
+            if (ballState === 'done') return;
+            ballState = 'done';
+            roundSeq += 1;
+            stopDodgeLoop();
+            resetBallVisual();
+            elEnoughBtn.disabled = true;
+            elEnoughBtn.classList.add('opacity-70');
+            elToast.textContent = 'Tamam anne! 💕';
+            playTone(680, 0.18, 'triangle');
+            spawnHeart(34, 52, '💞');
+            spawnHeart(66, 52, '💗');
+
+            setTimeout(() => {
+                window.location.href = 'index4.html';
+            }, 1150);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            startBallIntro(roundSeq);
+        });
+    </script>
+</body>
+</html>
